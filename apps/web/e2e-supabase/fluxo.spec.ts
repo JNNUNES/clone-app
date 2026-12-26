@@ -76,7 +76,7 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await student.getByRole('button', { name: 'Encerrar treino' }).click();
   await expect(student.getByText('1 série(s) feitas · 5 pulada(s) · 225 kg de volume')).toBeVisible();
   await student.getByLabel('Comentário para o personal').fill('Tudo certo');
-  const saved = student.waitForResponse((r) => r.request().method() === 'PATCH');
+  const saved = student.waitForResponse((r) => r.url().includes('sync_session') && !!r.request().postData()?.includes('Tudo certo'));
   await student.getByRole('link', { name: 'Concluir' }).click();
   await saved;
 

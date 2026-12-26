@@ -24,6 +24,7 @@ export function resetDemo() { localStorage.removeItem(KEY); setActor(null); }
 
 export const demo: Backend = {
   load: async () => ({ db: read(), actor: sessionStorage.getItem(ACTOR) }),
+  flush: async () => 0,
   invite: async (name, email) => mutate((db, me) => s.invite(db, me, name, email)),
   savePlan: async (plan) => mutate((db, me) => s.savePlan(db, me, plan)),
   deleteRoutine: async (id) => mutate((db, me) => s.deleteRoutine(db, me, id)),

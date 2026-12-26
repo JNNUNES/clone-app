@@ -2,9 +2,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { backend } from '@/lib/backend';
-import { notify } from '@/lib/changes';
 import { userById } from '@/lib/store';
-import { ok, supabase } from '@/lib/supabase-backend';
+import { ok, refresh, supabase } from '@/lib/supabase-backend';
 import { useDb } from '@/lib/use-db';
 import { AuthForm } from './auth-form';
 
@@ -26,7 +25,7 @@ export default function Entrada() {
           <h1>Primeiro acesso</h1>
           <form className="card" onSubmit={async (e) => {
             e.preventDefault();
-            try { ok(await supabase().rpc('create_org', { org_name: org, person_name: name })); notify(); }
+            try { ok(await supabase().rpc('create_org', { org_name: org, person_name: name })); refresh(); }
             catch (err) { setError((err as Error).message); }
           }}>
             <p className="muted">Para personais. Se você é aluno, abra o link de convite em vez de preencher isto.</p>

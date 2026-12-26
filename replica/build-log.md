@@ -9,7 +9,7 @@
 | S13 ficha do aluno | feito | |
 | S14 editor de plano | feito | modelos (S15), reordenar |
 | S03 treinos do aluno | feito | |
-| S04 execução | parcial | som no fim do descanso, uso sem internet |
+| S04 execução | parcial | som no fim do descanso |
 | S05 resumo | feito | recordes |
 
 Dados de demonstração em `localStorage` (`apps/web/lib/store.ts`); não é segurança real. Componentes sem página isolada: usam as classes de `app/globals.css`.
@@ -25,8 +25,10 @@ Dados de demonstração em `localStorage` (`apps/web/lib/store.ts`); não é seg
 | V15 corpo | parcial | fotos, dobras cutâneas |
 | V02 a V05, V07, V08 explorar e rotinas | parcial | `/aluno/explorar` e `/aluno/rotinas` feitos; `/aluno/imediato` e troca no treino feitos; falta criar exercício |
 
-Rotina própria = plano com `created_by = student_id`: o aluno edita, o personal só vê. Troca e treino imediato: `apps/web/lib/quick.ts` (sugestões) e `swap_exercise` / `start_quick_session` no banco; treino imediato = sessão sem `day_id`, uma aberta por vez. Planos prontos em `apps/web/lib/programs.ts` (texto nosso; ficam no app, não no banco).
+Rotina própria = plano com `created_by = student_id`: o aluno edita, o personal só vê. Troca e treino imediato: `apps/web/lib/quick.ts` (sugestões) e `store.ts` (regras); treino imediato = sessão sem `day_id`, uma aberta por vez. Planos prontos em `apps/web/lib/programs.ts` (texto nosso; ficam no app, não no banco).
 
 Catálogo: `apps/web/lib/catalog.ts` é a fonte; mudou, criar migração (o teste unitário confere). Cálculos em `lib/insights.ts`.
+
+Sem internet: `public/sw.js` guarda as telas do aluno (estáticas, id em `?id=`; tela nova do aluno entra na lista `PAGES`); `lib/offline.ts` guarda dados e fila; `sync_session` recebe o estado completo do treino. Toda ação de treino passa por essa fila, com ou sem conexão.
 
 Supabase: o treino guarda uma cópia dos itens do dia (`sessions.items`). Ver `backend.md`.

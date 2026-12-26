@@ -15,6 +15,7 @@ export type SetLog = { exerciseId: string; setNumber: number; reps: number | nul
 export type Session = {
   id: string; studentId: string; dayId: string; dayName: string; items: Item[];
   startedAt: string; finishedAt: string | null; comment: string; logs: SetLog[];
+  rev?: number; // versao no servidor
 };
 /** Um registro por dia. Medidas em cm; `date` no formato aaaa-mm-dd. */
 export type Measurement = { id: string; studentId: string; date: string; weightKg: number | null; bodyFatPct: number | null; girthsCm: Record<string, number> };
@@ -150,7 +151,7 @@ export function discardSession(db: Db, actor: string, id: string): void {
   db.sessions = db.sessions.filter((s) => s.id !== id);
 }
 /** Vale so para o treino aberto. Series feitas ficam no exercicio antigo; as que faltam passam para o novo.
- *  Trocar de volta para a origem junta as series. Mesma regra de swap_exercise no banco. */
+ *  Trocar de volta para a origem junta as series. */
 export function swapExercise(db: Db, actor: string, sessionId: string, oldId: string, to: Item): void {
   const s = ownOpen(db, actor, sessionId);
   const at = s.items.findIndex((i) => i.exerciseId === oldId);

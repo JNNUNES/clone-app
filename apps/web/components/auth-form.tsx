@@ -1,7 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { notify } from '@/lib/changes';
-import { supabase } from '@/lib/supabase-backend';
+import { refresh, supabase } from '@/lib/supabase-backend';
 
 /** Entrar ou criar conta. Com confirmacao de e-mail ligada, avisa para abrir o e-mail. */
 export function AuthForm({ fixedEmail, children }: { fixedEmail?: string; children?: ReactNode }) {
@@ -21,7 +20,7 @@ export function AuthForm({ fixedEmail, children }: { fixedEmail?: string; childr
     setBusy(false);
     if (error) setMessage({ ok: false, text: error.code === 'invalid_credentials' ? 'E-mail ou senha incorretos.' : error.message });
     else if (!data.session) setMessage({ ok: true, text: 'Enviamos um e-mail de confirmação. Abra o link para continuar.' });
-    else notify();
+    else refresh();
   }
 
   return (

@@ -44,7 +44,7 @@ export default function Exercicios() {
             <ul className="list">
               {found.map((e) => (
                 <li key={e.id} className="exercise">
-                  <Link href={`/aluno/exercicios/${e.id}`}>
+                  <Link href={`/aluno/exercicios/ver?id=${e.id}`}>
                     <BodyMap level={levels(e.muscles)} side={sideOf(e.muscles[0])} />
                     <span><b>{e.name}</b><br /><span className="muted">{e.muscles[0]} · {e.equipment}</span></span>
                   </Link>

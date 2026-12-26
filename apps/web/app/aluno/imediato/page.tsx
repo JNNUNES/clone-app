@@ -26,7 +26,7 @@ export default function Imediato() {
     <Page role="student" title="Treino imediato" back="/aluno">
       {(db, me) => {
         const open = sessionsOf(db, me.id, me.id).find((s) => !s.finishedAt && !s.dayId);
-        if (open) return <section className="card"><p>Você já tem um treino aberto.</p><Link className="btn" href={`/aluno/treino/${open.id}`}>Continuar treino</Link></section>;
+        if (open) return <section className="card"><p>Você já tem um treino aberto.</p><Link className="btn" href={`/aluno/treino?id=${open.id}`}>Continuar treino</Link></section>;
         return <Montar db={db} student={me.id} />;
       }}
     </Page>
@@ -55,7 +55,7 @@ function Montar({ db, student }: { db: Db; student: string }) {
   const left = prefs.muscles.filter((m) => !items.some((i) => find(i.exerciseId).muscles.includes(m)));
   const start = () => {
     setBusy(true); setError('');
-    backend.startQuick(items).then((id) => router.push(`/aluno/treino/${id}`), (e: Error) => { setBusy(false); setError(e.message); });
+    backend.startQuick(items).then((id) => router.push(`/aluno/treino?id=${id}`), (e: Error) => { setBusy(false); setError(e.message); });
   };
 
   return (
@@ -88,7 +88,7 @@ function Montar({ db, student }: { db: Db; student: string }) {
             const e = find(i.exerciseId);
             return (
               <li key={i.exerciseId} className="day">
-                <Link href={`/aluno/exercicios/${e.id}`}><b>{e.name}</b><br /><span className="muted">{i.sets} × {i.reps}{i.loadKg !== null && ` · ${String(i.loadKg).replace('.', ',')} kg`}{i.restSeconds > 0 && ` · descanso ${i.restSeconds} s`}</span></Link>
+                <Link href={`/aluno/exercicios/ver?id=${e.id}`}><b>{e.name}</b><br /><span className="muted">{i.sets} × {i.reps}{i.loadKg !== null && ` · ${String(i.loadKg).replace('.', ',')} kg`}{i.restSeconds > 0 && ` · descanso ${i.restSeconds} s`}</span></Link>
                 <span style={{ flex: 'none' }}>
                   <button className="btn ghost icon" aria-label={`Trocar ${e.name}`} onClick={() => setSwapping(i)}><ArrowLeftRight size={18} aria-hidden /></button>
                   <button className="btn ghost icon" aria-label={`Tirar ${e.name}`} onClick={() => setItems(items.filter((x) => x !== i))}><Trash2 size={18} aria-hidden /></button>

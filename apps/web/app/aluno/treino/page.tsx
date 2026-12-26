@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { ExercisePicker } from '@/components/exercise-picker';
@@ -10,13 +10,13 @@ import { pendingSets, repUnit, sessionById, sessionsOf, type Db, type Exercise, 
 import { backend } from '@/lib/backend';
 
 export default function TreinoPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
   return (
     <Page role="student" title="Treino" back="/aluno" focus>
       {(db, me) => {
         const s = sessionById(db, me.id, id);
         if (!s) return <p className="muted">Treino não encontrado.</p>;
-        if (s.finishedAt) return <Link className="btn" href={`/aluno/treino/${id}/resumo`}>Treino encerrado. Ver resumo</Link>;
+        if (s.finishedAt) return <Link className="btn" href={`/aluno/treino/resumo?id=${id}`}>Treino encerrado. Ver resumo</Link>;
         return <Treino db={db} s={s} />;
       }}
     </Page>
@@ -56,7 +56,7 @@ function Treino({ db, s }: { db: Db; s: Session }) {
   const finish = () => {
     const n = pendingSets(s);
     if (n > 0 && !confirm(`Ainda há ${n} série(s) por fazer. Encerrar mesmo assim?`)) return;
-    run(() => backend.finishSession(s.id).then(() => router.push(`/aluno/treino/${s.id}/resumo`)));
+    run(() => backend.finishSession(s.id).then(() => router.push(`/aluno/treino/resumo?id=${s.id}`)));
   };
 
   return (

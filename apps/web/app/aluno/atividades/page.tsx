@@ -71,7 +71,7 @@ function Historico({ sessions }: { sessions: Session[] }) {
       <h2>Histórico do mês</h2>
       {list.length === 0 && <p className="muted">Nenhum treino neste mês.</p>}
       {list.map((s) => (
-        <Link key={s.id} className="card" href={`/aluno/treino/${s.id}/resumo`}><b>{s.dayName}</b><span className="muted">{when(s.startedAt)} · {fmt(volumeKg(s), 0)} kg de volume</span></Link>
+        <Link key={s.id} className="card" href={`/aluno/treino/resumo?id=${s.id}`}><b>{s.dayName}</b><span className="muted">{when(s.startedAt)} · {fmt(volumeKg(s), 0)} kg de volume</span></Link>
       ))}
     </>
   );

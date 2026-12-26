@@ -21,15 +21,15 @@ export default function Treinos() {
           <>
             <Semana sessions={sessions} plans={plan ? [plan, ...routines] : routines} />
             {loose.map((s) => (
-              <div key={s.id} className="card day"><div><b>{s.dayName}</b><p className="muted">Aberto em {when(s.startedAt)}</p></div><Link className="btn" href={`/aluno/treino/${s.id}`}>Continuar</Link></div>
+              <div key={s.id} className="card day"><div><b>{s.dayName}</b><p className="muted">Aberto em {when(s.startedAt)}</p></div><Link className="btn" href={`/aluno/treino?id=${s.id}`}>Continuar</Link></div>
             ))}
             {!loose.some((s) => !s.dayId) && <Link className="card" href="/aluno/imediato"><b><Zap size={18} aria-hidden style={{ display: 'inline', verticalAlign: '-3px' }} /> Treino imediato</b><span className="muted">Diga o tempo e o equipamento e receba um treino pronto.</span></Link>}
             <h2>Plano do personal</h2>
             {plan ? <Dias plan={plan} sessions={sessions} /> : <p className="card muted">Seu personal ainda não publicou um plano.</p>}
             <div className="between"><h2>Minhas rotinas</h2><Link className="link" href="/aluno/explorar">Ver planos prontos</Link></div>
             {routines.map((r) => <Dias key={r.id} plan={r} sessions={sessions} />)}
-            <Link className="btn sec" href="/aluno/rotinas/nova">Criar rotina</Link>
-            {last && <Link className="card" href={`/aluno/treino/${last.id}/resumo`}><span className="muted">Último treino</span><b>{last.dayName} · {when(last.startedAt)}</b></Link>}
+            <Link className="btn sec" href="/aluno/rotinas/editar?id=nova">Criar rotina</Link>
+            {last && <Link className="card" href={`/aluno/treino/resumo?id=${last.id}`}><span className="muted">Último treino</span><b>{last.dayName} · {when(last.startedAt)}</b></Link>}
           </>
         );
       }}
@@ -41,7 +41,7 @@ function Dias({ plan, sessions }: { plan: Plan; sessions: Session[] }) {
   const router = useRouter();
   return (
     <section className="card">
-      <div className="between"><h3><b>{plan.name}</b></h3>{plan.own && <Link className="link" aria-label={`Editar ${plan.name}`} href={`/aluno/rotinas/${plan.id}`}>Editar</Link>}</div>
+      <div className="between"><h3><b>{plan.name}</b></h3>{plan.own && <Link className="link" aria-label={`Editar ${plan.name}`} href={`/aluno/rotinas/editar?id=${plan.id}`}>Editar</Link>}</div>
       {plan.days.map((day) => {
         const open = sessions.some((s) => s.dayId === day.id && !s.finishedAt);
         const today = day.weekday === new Date().getDay();
@@ -51,7 +51,7 @@ function Dias({ plan, sessions }: { plan: Plan; sessions: Session[] }) {
               <b>{day.name}</b> {today && <span className="tag ok">Hoje</span>}
               <p className="muted">{[!today && day.weekday != null && WEEKDAYS[day.weekday], `${day.items.length} ${day.items.length === 1 ? 'exercício' : 'exercícios'}`, `cerca de ${estimateMinutes(day)} min`].filter(Boolean).join(' · ')}</p>
             </div>
-            <button className={`btn ${open || today ? '' : 'sec'}`} onClick={() => run(async () => router.push(`/aluno/treino/${await backend.startSession(day.id)}`))}>{open ? 'Continuar' : 'Começar'}</button>
+            <button className={`btn ${open || today ? '' : 'sec'}`} onClick={() => run(async () => router.push(`/aluno/treino?id=${await backend.startSession(day.id)}`))}>{open ? 'Continuar' : 'Começar'}</button>
           </div>
         );
       })}

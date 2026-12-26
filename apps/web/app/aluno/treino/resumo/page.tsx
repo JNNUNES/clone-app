@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Page, run, when } from '@/components/ui';
 import { sessionById, volumeKg } from '@/lib/store';
 import { backend } from '@/lib/backend';
 
 export default function Resumo() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
   return (
     <Page role="student" title="Resumo do treino" back="/aluno">
       {(db, me) => {

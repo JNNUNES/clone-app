@@ -12,6 +12,7 @@ grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261226000002_aluno.sql
 \ir ../../supabase/migrations/20261226000003_rotinas.sql
 \ir ../../supabase/migrations/20261226000004_troca_imediato.sql
+\ir ../../supabase/migrations/20261226000005_offline.sql
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
@@ -80,42 +81,44 @@ select denied($$insert into plans(org_id,student_id,created_by,name) values ('10
 delete from plans where name='A';
 select ok((select count(*) from plans)=2, 'aluno tem a rotina e nao apaga o plano do personal');
 
--- treino imediato e troca
+-- treino enviado pelo aparelho
 select set_config('test.a', (select id::text from exercises where name='Supino reto'), false),
-       set_config('test.b', (select id::text from exercises where name='Peck deck'), false),
-       set_config('test.c', (select id::text from exercises where name='Remada curvada'), false);
-create function pg_temp.item(e text, n int) returns jsonb language sql as
-$$ select jsonb_build_object('exerciseId', current_setting('test.'||e), 'sets', n, 'reps', '10', 'loadKg', 22.5, 'restSeconds', 60) $$;
-create function pg_temp.items() returns text language sql as
-$$ select string_agg(case x->>'exerciseId' when current_setting('test.a') then 'a' when current_setting('test.b') then 'b' else 'c' end
-   || (x->>'sets') || case when x ? 'swappedFrom' then '*' else '' end, ' ' order by n)
-   from sessions, jsonb_array_elements(items) with ordinality t(x,n) where id = current_setting('test.s')::uuid $$;
-select fails($$select start_quick_session(jsonb_build_array(pg_temp.item('a',3), pg_temp.item('a',3)))$$, 'repetido', 'imediato recusa exercicio repetido');
-select fails($$select start_quick_session(jsonb_build_array(pg_temp.item('a',99)))$$, 'Meta', 'imediato recusa meta invalida');
-select fails($$select start_quick_session('[]')$$, '1 a 20', 'imediato recusa lista vazia');
-select set_config('test.s', start_quick_session(jsonb_build_array(pg_temp.item('a',3), pg_temp.item('c',3)))::text, false);
-select fails($$select start_quick_session(jsonb_build_array(pg_temp.item('a',3)))$$, 'aberto', 'um imediato aberto por vez');
-select fails($$select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('c',1))$$, 'já está', 'troca recusa repetido');
-select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('b',1));
-select ok(pg_temp.items()='b3* c3', 'troca sem serie feita');
-select swap_exercise(current_setting('test.s')::uuid, current_setting('test.b')::uuid, pg_temp.item('a',1));
-select ok(pg_temp.items()='a3 c3', 'troca de volta');
-insert into set_logs(id,session_id,exercise_id,set_number,reps) select gen_random_uuid(), current_setting('test.s')::uuid, current_setting('test.a')::uuid, 2, 10;
-select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('b',1));
-select ok(pg_temp.items()='a1 b2* c3' and (select set_number from set_logs where session_id=current_setting('test.s')::uuid)=1, 'series feitas ficam');
-select fails($$select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('b',1))$$, 'já está', 'nao troca para o que ja entrou');
-select swap_exercise(current_setting('test.s')::uuid, current_setting('test.b')::uuid, pg_temp.item('a',1));
-select ok(pg_temp.items()='a3 c3', 'voltar junta as series');
+       set_config('test.b', (select id::text from exercises where name='Remada curvada'), false);
+create function pg_temp.doc(s text, logs text, patch jsonb default '{}') returns jsonb language sql as
+$$ select jsonb_build_object('id', s, 'dayId', null, 'dayName', 'X', 'startedAt', now(), 'finishedAt', null, 'comment', '',
+   'items', jsonb_build_array(jsonb_build_object('exerciseId', current_setting('test.a'), 'sets', 3, 'reps', '10', 'loadKg', 22.5, 'restSeconds', 60)),
+   'logs', (select coalesce(jsonb_agg(jsonb_build_object('exerciseId', current_setting('test.a'), 'setNumber', n::int, 'reps', 10, 'loadGrams', 22500, 'status', 'done')), '[]')
+            from unnest(string_to_array(logs, ',')) n)) || patch $$;
+create function pg_temp.sets(s text) returns text language sql as
+$$ select string_agg(set_number || left(status,1), ' ' order by set_number) from set_logs where session_id = s::uuid $$;
+select set_config('test.s', '51000000-0000-0000-0000-000000000000', false), set_config('test.d1', gen_random_uuid()::text, false), set_config('test.d2', gen_random_uuid()::text, false);
+create function pg_temp.send(logs text, base int, dev text, patch jsonb default '{}') returns int language sql as
+$$ select sync_session(pg_temp.doc(current_setting('test.s'), logs, patch), base, current_setting('test.'||dev)::uuid) $$;
+
+select fails($$select pg_temp.send('1',0,'d1','{"items":[]}')$$, 'sem exerc', 'treino vazio recusado');
+select fails($$select pg_temp.send('1',0,'d1', jsonb_build_object('items', jsonb_build_array(jsonb_build_object('exerciseId', current_setting('test.b'), 'sets', 1, 'reps', '1'))))$$, 'fora deste treino', 'serie de exercicio fora do treino recusada');
+select fails($$select pg_temp.send('',0,'d1', jsonb_build_object('items', jsonb_build_array(jsonb_build_object('exerciseId', gen_random_uuid(), 'sets', 1, 'reps', '1'))))$$, 'encontrado', 'exercicio inexistente recusado');
+select ok(pg_temp.send('1,2',0,'d1')=1 and pg_temp.sets(current_setting('test.s'))='1d 2d', 'primeiro envio');
+select ok(pg_temp.send('1,2',0,'d1')=2 and pg_temp.sets(current_setting('test.s'))='1d 2d', 'reenvio do mesmo aparelho nao duplica');
+select ok(pg_temp.send('1',2,'d1')=3 and pg_temp.sets(current_setting('test.s'))='1d', 'envio atual substitui');
+select ok(pg_temp.send('3',1,'d2')=0 and pg_temp.sets(current_setting('test.s'))='1d 3d', 'aparelho desatualizado so acrescenta');
+select ok(pg_temp.send('1',3,'d1')=0 and pg_temp.sets(current_setting('test.s'))='1d 3d', 'o primeiro aparelho tambem precisa reler');
+select ok(pg_temp.send('1,3',5,'d1', jsonb_build_object('dayId','40000000-0000-0000-0000-000000000000','startedAt',now()+interval '1 day'))=6, 'depois de reler, volta ao normal');
+select ok((select started_at <= now() from sessions where id=current_setting('test.s')::uuid), 'inicio nao fica no futuro');
 set test.uid = '00000000-0000-0000-0000-000000000005';
-select fails($$select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('b',1))$$, 'encerrado', 'aluno B nao troca no treino de A');
+select fails($$select pg_temp.send('1',6,'d1')$$, 'duplicate key', 'aluno B nao grava no treino de A');
+select ok(sync_session(pg_temp.doc('52000000-0000-0000-0000-000000000000','1','{"dayId":"40000000-0000-0000-0000-000000000000"}'),0,gen_random_uuid())=1, 'aluno B grava o proprio treino');
+select ok((select day_id is null from sessions where id = '52000000-0000-0000-0000-000000000000'), 'dia de outro aluno vira treino sem dia');
+delete from sessions;
 set test.uid = '00000000-0000-0000-0000-000000000002';
-select fails($$select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('b',1))$$, 'encerrado', 'personal nao troca no treino do aluno');
-select fails($$select start_quick_session(jsonb_build_array(pg_temp.item('a',3)))$$, 'Só o aluno', 'personal nao inicia treino');
+select fails($$select pg_temp.send('1',6,'d1')$$, 'Só o aluno', 'personal nao grava treino do aluno');
 set test.uid = '00000000-0000-0000-0000-000000000003';
-select finish_session(current_setting('test.s')::uuid);
-select fails($$select swap_exercise(current_setting('test.s')::uuid, current_setting('test.a')::uuid, pg_temp.item('b',1))$$, 'encerrado', 'nao troca em treino encerrado');
+select ok(pg_temp.send('1,3',6,'d1', jsonb_build_object('finishedAt', now()))=7 and pg_temp.sets(current_setting('test.s'))='1d 2s 3d', 'encerrar completa as puladas');
+select ok(pg_temp.send('1',7,'d1', jsonb_build_object('finishedAt', now(), 'comment', 'oi'))=7 and pg_temp.sets(current_setting('test.s'))='1d 2s 3d', 'encerrado nao muda series');
+select ok((select comment from sessions where id=current_setting('test.s')::uuid)='oi', 'encerrado aceita comentario');
+select ok(pg_temp.send('1,2,3',1,'d2')=0 and pg_temp.sets(current_setting('test.s'))='1d 2s 3d', 'aparelho atrasado nao reabre treino encerrado');
 delete from sessions where id = current_setting('test.s')::uuid;
-select ok(not has_function_privilege('anon','public.swap_exercise(uuid,uuid,jsonb)','execute') and not has_function_privilege('anon','public.start_quick_session(jsonb)','execute'), 'visitante nao executa');
+select ok(not has_function_privilege('anon','public.sync_session(jsonb,int,uuid)','execute'), 'visitante nao executa');
 
 set test.uid = '00000000-0000-0000-0000-000000000005';
 select ok((select count(*) from plans)+(select count(*) from plan_items)+(select count(*) from sessions)+(select count(*) from set_logs)+(select count(*) from measurements)+(select count(*) from student_profiles)+(select count(*) from exercise_favorites)=0, 'aluno B nao ve nada do aluno A');

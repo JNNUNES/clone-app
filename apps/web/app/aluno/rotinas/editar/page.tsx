@@ -1,12 +1,12 @@
 'use client';
-import { useParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { newPlan, PlanEditor } from '@/components/plan-editor';
 import { Page, run } from '@/components/ui';
 import { backend } from '@/lib/backend';
 import { routinesOf } from '@/lib/store';
 
 export default function Rotina() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
   const router = useRouter();
   const fresh = id === 'nova';
   return (

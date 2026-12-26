@@ -26,9 +26,12 @@ O envio de e-mail padrão do Supabase é muito limitado; configurar SMTP própri
 - [ ] Envio do convite por e-mail
 - [ ] Termos e política de privacidade
 
-Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo; `20261226000003_rotinas.sql`: rotinas do aluno; `20261226000004_troca_imediato.sql`: troca de exercício e treino imediato). Aplicar antes de publicar a versão do app que as usa.
+Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo; `20261226000003_rotinas.sql`: rotinas do aluno; `20261226000004_troca_imediato.sql`: troca de exercício e treino imediato; `20261226000005_offline.sql`: envio do treino feito sem internet). Aplicar antes de publicar a versão do app que as usa.
 
 ## Limites conhecidos
 
+- O aluno fica com uma cópia dos próprios dados no navegador (armazenamento local, sem criptografia própria) para treinar sem internet. Sair apaga a cópia. Se a sessão vencer com treino por enviar, a cópia fica guardada até o próximo login dele. Citar isso na política de privacidade.
+- Sem internet funcionam: abrir as telas, iniciar, anotar, trocar, encerrar e comentar treinos. Rotinas, medidas e favoritos pedem conexão.
+- Precisa de HTTPS (o service worker não roda em HTTP, exceto localhost).
 - A tela carrega tudo o que o usuário pode ver de uma vez (até 200 treinos e 500 medidas); paginar antes de crescer.
 - Um papel e uma organização por conta na interface.

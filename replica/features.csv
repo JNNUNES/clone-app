@@ -6,7 +6,7 @@ Montar treino proprio,aluno,must,yes,yes,rotinas proprias
 Executar treino registrando series repeticoes e carga,aluno,must,yes,yes,demonstracao
 Cronometro de descanso,aluno,must,yes,yes,sem som
 Trocar exercicio durante o treino,aluno,must,yes,yes,so no treino aberto; o personal ve a troca
-Treinar sem internet,aluno,must,yes,no,
+Treinar sem internet,aluno,must,yes,yes,treino; criar rotina e medidas pedem conexao
 Biblioteca de exercicios com instrucoes,aluno,must,yes,partial,64 exercicios com texto e mapa muscular proprios; sem foto nem video
 Historico de treinos,aluno,must,yes,yes,
 Pular exercicio e voltar depois,aluno,must,no,yes,

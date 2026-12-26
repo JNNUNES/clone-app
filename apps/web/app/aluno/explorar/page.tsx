@@ -35,7 +35,7 @@ export default function Explorar() {
           {found.length === 0 && <p className="card muted">Nenhum plano com esses filtros.</p>}
           <ul className="list">
             {found.map((p) => (
-              <li key={p.id}><Link className="card" href={`/aluno/explorar/${p.id}`}>
+              <li key={p.id}><Link className="card" href={`/aluno/explorar/ver?id=${p.id}`}>
                 <h2>{p.name}</h2>
                 <p className="muted">{p.focus}</p>
                 <p className="tags">{[`${p.days.length} dias`, p.level, p.goal, p.place].map((t) => <span key={t} className="tag">{t}</span>)}</p>

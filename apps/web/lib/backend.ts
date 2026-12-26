@@ -3,9 +3,13 @@ import type { Body, Db, Item, Measurement, Plan, SetLog } from './store';
 import { demo } from './demo-backend';
 import { remote } from './supabase-backend';
 
-export type Snapshot = { db: Db; actor: string | null };
+/** `pending`: treinos guardados so neste aparelho. `offline`: a ultima tentativa de conexao falhou. */
+export type Snapshot = { db: Db; actor: string | null; pending?: number; offline?: boolean; syncError?: string };
 export type Backend = {
-  load(): Promise<Snapshot>;
+  /** `early` recebe a copia do aparelho, se houver, antes da resposta do servidor. */
+  load(early?: (s: Snapshot) => void): Promise<Snapshot>;
+  /** Tenta enviar os treinos guardados; devolve quantos faltam. */
+  flush(): Promise<number>;
   invite(name: string, email: string): Promise<string>;
   savePlan(plan: Plan): Promise<void>;
   deleteRoutine(id: string): Promise<void>;

@@ -1,5 +1,5 @@
 'use client';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { BodyMap, levels } from '@/components/body-map';
 import { Favorite } from '@/components/favorite';
@@ -14,7 +14,7 @@ const METRICS: Record<Metric, [short: string, label: string, unit: string]> = {
 };
 
 export default function Exercicio() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
   return (
     <Page role="student" title="Exercício" back="/aluno/exercicios">
       {(db, me) => {

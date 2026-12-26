@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { BodyMap } from '@/components/body-map';
 import { Page } from '@/components/ui';
@@ -11,7 +11,7 @@ import { programPlan, PROGRAMS, type Program } from '@/lib/programs';
 import type { Db } from '@/lib/store';
 
 export default function PlanoPronto() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
   const program = PROGRAMS.find((p) => p.id === id);
   return (
     <Page role="student" title={program?.name ?? 'Plano'} back="/aluno/explorar">
@@ -42,7 +42,7 @@ function Detalhe({ db, student, program }: { db: Db; student: string; program: P
             <div className="split">
               <BodyMap level={level} />
               <ul>
-                {day.items.map((i) => <li key={i.exerciseId}><Link href={`/aluno/exercicios/${i.exerciseId}`}><b>{find(i.exerciseId).name}</b><br /><span className="muted">{i.sets} × {i.reps}{i.restSeconds > 0 && ` · descanso ${i.restSeconds} s`}</span></Link></li>)}
+                {day.items.map((i) => <li key={i.exerciseId}><Link href={`/aluno/exercicios/ver?id=${i.exerciseId}`}><b>{find(i.exerciseId).name}</b><br /><span className="muted">{i.sets} × {i.reps}{i.restSeconds > 0 && ` · descanso ${i.restSeconds} s`}</span></Link></li>)}
               </ul>
             </div>
           </section>

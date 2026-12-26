@@ -3,8 +3,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { backend } from '@/lib/backend';
-import { notify } from '@/lib/changes';
-import { ok, supabase } from '@/lib/supabase-backend';
+import { ok, refresh, supabase } from '@/lib/supabase-backend';
 import { useDb } from '@/lib/use-db';
 import { AuthForm } from './auth-form';
 
@@ -27,7 +26,7 @@ export default function Convite() {
       {!state.actor ? <AuthForm fixedEmail={info.email} /> : (
         <form className="card" onSubmit={async (e) => {
           e.preventDefault();
-          try { ok(await supabase().rpc('accept_invite', { token, health_consent: consent })); notify(); router.push('/aluno'); }
+          try { ok(await supabase().rpc('accept_invite', { token, health_consent: consent })); refresh(); router.push('/aluno'); }
           catch (err) { setError((err as Error).message); }
         }}>
           <label className="row" style={{ alignItems: 'start', flexWrap: 'nowrap' }}>

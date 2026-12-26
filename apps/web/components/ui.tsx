@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChartColumn, ClipboardList, Compass, Dumbbell, LogOut, Ruler } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChartColumn, ClipboardList, CloudOff, Compass, Dumbbell, LogOut, Ruler } from 'lucide-react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { userById, type Db, type Role, type User } from '@/lib/store';
 import { backend, isDemo } from '@/lib/backend';
 import { useDb } from '@/lib/use-db';
@@ -36,6 +36,22 @@ export function Segmented<T extends string | number>({ label, options, value, on
   );
 }
 
+const onlineEvents = (fn: () => void) => { addEventListener('online', fn); addEventListener('offline', fn); return () => { removeEventListener('online', fn); removeEventListener('offline', fn); }; };
+function Connection({ pending = 0, offline, syncError }: { pending?: number; offline?: boolean; syncError?: string }) {
+  const online = useSyncExternalStore(onlineEvents, () => navigator.onLine, () => true);
+  if (online && !offline)
+    return syncError ? (
+      <div className="notice" role="alert"><span>Um treino não foi enviado: {syncError} Ele continua salvo neste aparelho.</span><button className="btn sec" onClick={() => void backend.flush()}>Tentar de novo</button></div>
+    ) : null;
+  return <p className="notice" role="status"><CloudOff size={18} aria-hidden /> <span>Sem internet. {pending ? 'Seu treino está salvo neste aparelho e será enviado quando a conexão voltar.' : 'Você pode treinar normalmente.'}</span></p>;
+}
+async function leave() {
+  const left = await backend.flush();
+  if (left && !confirm('Há treino que ainda não foi enviado. Sair agora apaga esse treino deste aparelho. Sair mesmo assim?')) return false;
+  await backend.signOut();
+  return true;
+}
+
 /** So mostra o conteudo para o papel certo, ja com os dados carregados. `focus` esconde o menu. */
 export function Page({ role, title, back, focus, children }: { role: Role; title: string; back?: string; focus?: boolean; children: (db: Db, me: User) => ReactNode }) {
   const state = useDb();
@@ -54,9 +70,10 @@ export function Page({ role, title, back, focus, children }: { role: Role; title
           <h1>{title}</h1>
           <p className="muted">{me.name}{isDemo && ' · demonstração'}</p>
         </div>
-        <button className="btn ghost" onClick={() => { void backend.signOut().then(() => router.push('/')); }}><LogOut size={18} aria-hidden /> Sair</button>
+        <button className="btn ghost" onClick={() => { void leave().then((left) => { if (left) router.push('/'); }); }}><LogOut size={18} aria-hidden /> Sair</button>
       </header>
       {tabs && <StudentNav />}
+      {role === 'student' && <Connection {...state} />}
       {children(state.db, me)}
     </main>
   );

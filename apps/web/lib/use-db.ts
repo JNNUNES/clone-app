@@ -9,7 +9,7 @@ export function useDb() {
   const latest = useRef(0);
   const load = useCallback(() => {
     const n = ++latest.current;
-    backend.load().then(
+    backend.load((s) => { if (n === latest.current) setState(s); }).then(
       (s) => { if (n === latest.current) setState(s); },
       (e: Error) => { if (n === latest.current) setState((old) => ({ ...(old ?? { db: null as never, actor: null }), error: e.message })); },
     );

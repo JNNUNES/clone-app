@@ -17,6 +17,9 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--size-touch); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; }
   .btn.sec { background: transparent; color: var(--c-text); border-color: var(--c-border-input); }
   .btn.ghost { background: transparent; color: var(--c-text); border-color: transparent; }
+  .notice { display: flex; align-items: center; gap: var(--sp-3); border: 1px solid var(--c-border-input); border-radius: var(--r-md); padding: var(--sp-3); font-size: var(--fs-sm); }
+  .notice svg { flex: none; }
+  .notice .btn { flex: none; }
   .btn.err { color: var(--c-danger); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .field { display: grid; gap: var(--sp-1); font-size: var(--fs-sm); min-width: 0; }
