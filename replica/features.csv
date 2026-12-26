@@ -2,7 +2,7 @@ feature,area,priority,original,clone,notes
 Criar conta e entrar com e-mail ou rede social,conta,must,yes,partial,"e-mail e senha, testado so no Supabase local; sem rede social"
 Excluir conta e dados,conta,must,yes,no,
 Questionario inicial de objetivo e nivel,aluno,must,yes,no,
-Montar treino proprio,aluno,must,yes,no,
+Montar treino proprio,aluno,must,yes,yes,rotinas proprias
 Executar treino registrando series repeticoes e carga,aluno,must,yes,yes,demonstracao
 Cronometro de descanso,aluno,must,yes,yes,sem som
 Trocar exercicio durante o treino,aluno,must,yes,yes,so no treino aberto; o personal ve a troca
@@ -39,7 +39,7 @@ Indicadores da operacao,admin,should,no,no,
 Assinatura premium com periodo de teste,pagamentos,should,yes,no,
 Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),aluno,must,yes,yes,
 Buscar e filtrar exercicios por musculo e equipamento,aluno,must,yes,yes,
-Ajustar series carga descanso e nota de um exercicio,aluno,must,yes,partial,so o personal no plano; sem nota
+Ajustar series carga descanso e nota de um exercicio,aluno,must,yes,partial,no plano (personal) e na rotina propria (aluno); sem nota
 Rotinas com dias de treino por dia da semana,aluno,should,yes,yes,personal ve e nao edita
 Treino imediato gerado pelas preferencias,aluno,should,yes,yes,regras simples; ajustavel antes de comecar
 Mapa do corpo para escolher musculos,aluno,should,yes,yes,desenho proprio
