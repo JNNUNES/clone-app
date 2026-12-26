@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia do design</title><link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-sans);background:var(--c-surface);padding:var(--sp-6)}
+.row{display:flex;gap:var(--sp-6);flex-wrap:wrap;align-items:flex-start}
+.screen{background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:var(--sp-5);width:360px;display:grid;gap:var(--sp-4)}
+.wide{width:600px}
+h1{font-size:var(--fs-lg);line-height:var(--lh-lg)}
+.muted{color:var(--c-text-muted);font-size:var(--fs-sm)}
+.card{border:1px solid var(--c-border);border-radius:var(--r-md);padding:var(--sp-4);display:grid;gap:var(--sp-3);background:var(--c-surface)}
+.set{display:grid;grid-template-columns:32px 1fr 1fr 104px;gap:var(--sp-2);align-items:center}
+input{width:100%;height:var(--size-touch);border:1px solid var(--c-border-input);border-radius:var(--r-sm);background:var(--c-bg);color:var(--c-text);font:600 var(--fs-base) var(--font-sans);text-align:center}
+button{min-height:var(--size-touch);padding:0 var(--sp-4);border-radius:var(--r-md);border:1px solid var(--c-accent);background:var(--c-accent);color:var(--c-on-accent);font:600 var(--fs-sm) var(--font-sans)}
+button.sec{background:transparent;color:var(--c-text);border-color:var(--c-border-input)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.ok{color:var(--c-success)}.warn{color:var(--c-warning)}.bad{color:var(--c-danger)}
+.tag{font-size:var(--fs-xs);font-weight:600;border:1px solid currentColor;border-radius:var(--r-pill);padding:2px var(--sp-2)}
+.timer{display:flex;justify-content:space-between;align-items:center;background:var(--c-accent);color:var(--c-on-accent);border-radius:var(--r-md);padding:var(--sp-4)}
+.timer b{font-size:var(--fs-xl);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3)}
+.stats b{font-size:var(--fs-xl);display:block}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+td,th{text-align:left;padding:var(--sp-3) var(--sp-2);border-bottom:1px solid var(--c-border)}
+</style>
+<body><div class="row" id="r">
+<section class="screen"><div><h1>Agachamento livre</h1><p class="muted">Exercício 2 de 6 · Treino B</p></div>
+<div class="card"><div class="set muted"><span>Série</span><span>Carga (kg)</span><span>Repetições</span><span></span></div>
+<div class="set"><b>1</b><input value="40" aria-label="carga"><input value="12" aria-label="repetições"><span class="ok">✓ Feita</span></div>
+<div class="set"><b>2</b><input value="45" aria-label="carga"><input value="10" aria-label="repetições"><button>Concluir</button></div>
+<div class="set"><b>3</b><input value="45" aria-label="carga"><input value="10" aria-label="repetições"><button class="sec">Concluir</button></div></div>
+<div class="timer"><span>Descanso</span><b>01:12</b></div>
+<button class="sec">Pular e fazer depois</button><p class="muted">Sem internet: o treino fica salvo no aparelho.</p></section>
+<section class="screen wide"><div><h1>Alunos</h1><p class="muted">Painel do personal · dados de exemplo</p></div>
+<div class="stats"><div class="card"><span class="muted">Ativos</span><b>18</b></div><div class="card"><span class="muted">Treinaram na semana</span><b>13</b></div><div class="card"><span class="muted">Planos vencendo</span><b>3</b></div></div>
+<table><tr><th>Aluno</th><th>Último treino</th><th>Situação</th></tr>
+<tr><td>Aluno A</td><td>Hoje</td><td><span class="tag ok">Em dia</span></td></tr>
+<tr><td>Aluno B</td><td>Há 9 dias</td><td><span class="tag bad">Parado</span></td></tr>
+<tr><td>Aluno C</td><td>Ontem</td><td><span class="tag warn">Plano vence em 3 dias</span></td></tr></table>
+<div><button>Convidar aluno</button> <button class="sec">Criar modelo</button></div></section>
+</div></body></html>

@@ -5,8 +5,8 @@ Produto próprio de treinos (aluno, personal, administração), inspirado nos re
 Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/features.csv`, `replica/schema.sql`.
 
 ## Estado (2026-12-26)
-- Feito: reconhecimento e arquitetura (usuário aprovou seguir com as quatro fases).
-- Pendente: design (`replica-design`), depois construção da fase 1.
+- Feito: reconhecimento, arquitetura e design (`replica/design/`; cores neutras até `replica-brand`; rodar `build.py` após mudar `tokens.json`).
+- Pendente: construção da fase 1 (`replica-build`), começando pelos componentes.
 - Decisões a confirmar: fim de `replica/architecture.md`.
 
 ## Regras
