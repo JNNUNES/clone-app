@@ -1,12 +1,14 @@
 -- Teste local das regras de acesso. Rode em um banco VAZIO e descartavel:
 --   psql -v ON_ERROR_STOP=1 -d teste -f replica/tests/rls.sql
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as
 $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
 create role authenticated nologin;
+create role anon nologin;
 grant usage on schema auth to authenticated;
-\ir ../schema.sql
+\ir ../../supabase/migrations/20261226000000_init.sql
+\ir ../../supabase/migrations/20261226000001_app.sql
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 

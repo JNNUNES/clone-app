@@ -22,12 +22,13 @@ Estrutura: `apps/web`, `apps/mobile` (fase 2), `packages/shared` (tipos e valida
 
 ## Banco
 
-`schema.sql`: 17 tabelas, todas com row level security. Teste em `tests/rls.sql` (Postgres 16 local, com `auth` simulado; ainda não testado no Supabase).
+`supabase/migrations/`: 17 tabelas, todas com row level security. Testes em `replica/tests/rls.sql` e `apps/web/e2e-supabase`.
 
 - Aluno: os próprios dados e os planos publicados para ele.
 - Personal: apenas alunos com vínculo ativo.
 - Administração: usuários, vínculos, catálogo e assinatura. **Não vê dados de saúde nem treinos.**
-- Convites, webhooks do Stripe e exclusão de conta: só pelo servidor (chave de serviço).
+- Convites: funções no banco. Webhooks do Stripe e exclusão de conta: pelo servidor (fase futura).
+- As rotas `/api/orgs`, `/api/invites*` e `/api/plans/:id/publish` da tabela abaixo viraram funções do banco (`create_org`, `create_invite`, `accept_invite`, `save_plan`).
 
 ## API
 

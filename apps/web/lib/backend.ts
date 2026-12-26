@@ -1,0 +1,20 @@
+'use client';
+import type { Db, Plan, SetLog } from './store';
+import { demo } from './demo-backend';
+import { remote } from './supabase-backend';
+
+export type Snapshot = { db: Db; actor: string | null };
+export type Backend = {
+  load(): Promise<Snapshot>;
+  invite(name: string, email: string): Promise<string>;
+  savePlan(plan: Plan): Promise<void>;
+  startSession(dayId: string): Promise<string>;
+  logSet(sessionId: string, log: SetLog): Promise<void>;
+  finishSession(sessionId: string): Promise<void>;
+  setComment(sessionId: string, comment: string): Promise<void>;
+  addNote(studentId: string, body: string): Promise<void>;
+  signOut(): Promise<void>;
+};
+
+export const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL;
+export const backend: Backend = isDemo ? demo : remote;

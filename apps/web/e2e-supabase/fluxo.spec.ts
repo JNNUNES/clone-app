@@ -1,0 +1,109 @@
+import { test, expect, type Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!, KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+const password = 'senha-de-teste-123';
+const client = () => createClient(URL_, KEY, { auth: { persistSession: false } });
+const stamp = Date.now();
+
+async function signUpUi(page: Page, email?: string) {
+  if (email) await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(password);
+  await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
+}
+
+test('fluxo real com banco e acessos negados', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  const open = async () => {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+    page.on('dialog', async (d) => { if (d.type() === 'alert') errors.push(d.message()); await d.accept(); });
+    return page;
+  };
+  const coachMail = `p${stamp}@exemplo.test`, studentMail = `a${stamp}@exemplo.test`;
+
+  const coach = await open();
+  await coach.goto('/');
+  await coach.getByRole('button', { name: 'Criar uma conta' }).click();
+  await signUpUi(coach, coachMail);
+  await coach.getByLabel('Seu nome').fill('Personal Real');
+  await coach.getByLabel('Nome do seu negócio').fill('Estúdio');
+  await coach.getByRole('button', { name: 'Começar' }).click();
+  await coach.getByLabel('Nome', { exact: true }).fill('Ana Real');
+  await coach.getByLabel('E-mail').fill(studentMail);
+  await coach.getByRole('button', { name: 'Gerar convite' }).click();
+  const link = (await coach.getByRole('link', { name: 'abrir link do convite' }).getAttribute('href'))!;
+  const token = link.split('/').pop()!;
+
+  // quem tem o link, mas outro e-mail, nao aceita
+  const intruder = client();
+  expect((await intruder.auth.signUp({ email: `x${stamp}@exemplo.test`, password })).error).toBeNull();
+  expect((await intruder.rpc('accept_invite', { token, health_consent: true })).error?.message).toContain('outro e-mail');
+
+  const student = await open();
+  await student.goto(link);
+  await signUpUi(student);
+  await student.getByRole('checkbox').check();
+  await student.getByRole('button', { name: 'Aceitar convite' }).click();
+  await expect(student.getByText('ainda não publicou')).toBeVisible();
+
+  await coach.reload();
+  await coach.getByRole('link', { name: /Ana Real/ }).click();
+  await coach.getByRole('link', { name: 'Montar plano' }).click();
+  await coach.getByLabel('Nome do plano').fill('Força');
+  await coach.getByLabel('Adicionar exercício').selectOption({ label: 'Supino reto' });
+  await coach.getByLabel('Carga (kg)').fill('22.5');
+  await coach.getByLabel('Adicionar exercício').selectOption({ label: 'Remada curvada' });
+  await coach.getByRole('button', { name: 'Publicar para o aluno' }).click();
+  await expect(coach.getByRole('status')).toContainText('Publicado');
+  // publicar de novo com um segundo dia (atualiza sem duplicar)
+  await coach.getByRole('button', { name: 'Adicionar dia' }).click();
+  await coach.getByLabel('Adicionar exercício').nth(1).selectOption({ label: 'Prancha' });
+  await coach.getByRole('button', { name: 'Publicar alterações' }).click();
+  await expect(coach.getByRole('status')).toContainText('Publicado');
+
+  await student.reload();
+  await expect(student.getByRole('button', { name: 'Começar' })).toHaveCount(2);
+  await student.getByRole('button', { name: 'Começar' }).first().click();
+  await student.getByRole('button', { name: 'Concluir série 1' }).click();
+  await expect(student.getByRole('button', { name: 'Atualizar série 1' })).toBeVisible();
+  await student.getByRole('button', { name: 'Atualizar série 1' }).click();
+  await student.reload();
+  await expect(student.getByRole('button', { name: 'Atualizar série 1' })).toBeVisible();
+  await student.getByRole('button', { name: 'Encerrar treino' }).click();
+  await expect(student.getByText('1 série(s) feitas · 5 pulada(s) · 225 kg de volume')).toBeVisible();
+  await student.getByLabel('Comentário para o personal').fill('Tudo certo');
+  const saved = student.waitForResponse((r) => r.request().method() === 'PATCH');
+  await student.getByRole('link', { name: 'Concluir' }).click();
+  await saved;
+
+  await coach.getByRole('link', { name: '← Voltar' }).click();
+  await expect(coach.getByRole('heading', { name: 'Ficha do aluno' })).toBeVisible();
+  await coach.reload();
+  await coach.locator('summary').click();
+  await expect(coach.getByText('“Tudo certo”')).toBeVisible();
+  await coach.getByLabel('Nova anotação').fill('Subir carga');
+  await coach.getByRole('button', { name: 'Salvar anotação' }).click();
+  await expect(coach.getByText('Subir carga')).toBeVisible();
+  expect(errors).toEqual([]);
+
+  // visitante sem login nao le nada
+  for (const table of ['profiles', 'sessions', 'plans', 'invites', 'exercises'])
+    expect((await client().from(table).select('*')).data ?? [], table).toEqual([]);
+  expect((await client().rpc('create_invite', { student_name: 'x', student_email: 'x@x.test' })).error).toBeTruthy();
+  // outro personal nao ve os dados deste
+  expect((await intruder.rpc('create_org', { org_name: 'Outra', person_name: 'Intruso' })).error).toBeNull();
+  for (const table of ['sessions', 'plans', 'set_logs', 'trainer_notes', 'invites'])
+    expect((await intruder.from(table).select('*')).data, table).toEqual([]);
+  expect((await intruder.from('profiles').select('name')).data).toEqual([{ name: 'Intruso' }]);
+  // aluno nao le anotacoes privadas nem altera treino encerrado
+  const ana = client();
+  expect((await ana.auth.signInWithPassword({ email: studentMail, password })).error).toBeNull();
+  expect((await ana.from('trainer_notes').select('*')).data).toEqual([]);
+  const log = (await ana.from('set_logs').select('*').eq('status', 'done').single()).data!;
+  await ana.from('set_logs').update({ reps: 99 }).eq('id', log.id);
+  expect((await ana.from('set_logs').select('reps').eq('id', log.id).single()).data!.reps).toBe(10);
+  expect((await ana.rpc('accept_invite', { token, health_consent: true })).error).toBeTruthy();
+});

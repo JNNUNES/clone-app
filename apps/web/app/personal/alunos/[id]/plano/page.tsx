@@ -3,8 +3,8 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Page } from '@/components/ui';
-import { planFor, savePlan, trains, uid, userById, type Db, type Item, type Plan } from '@/lib/store';
-import { mutate } from '@/lib/use-db';
+import { planFor, savePlan, seed, trains, uid, userById, type Db, type Item, type Plan } from '@/lib/store';
+import { backend } from '@/lib/backend';
 
 export default function EditorPage() {
   const { id } = useParams<{ id: string }>();
@@ -22,11 +22,15 @@ function Editor({ db, trainer, student }: { db: Db; trainer: string; student: st
 
   const edit = (fn: (p: Plan) => void) => { const next = structuredClone(plan); fn(next); setPlan(next); setMessage(null); };
   const save = (status: Plan['status']) => {
-    try {
-      mutate((d) => savePlan(d, trainer, { ...plan, status }));
-      setPlan({ ...plan, status });
-      setMessage({ ok: true, text: status === 'published' ? `Publicado. ${userById(db, student)?.name} já pode treinar.` : 'Rascunho salvo.' });
-    } catch (err) { setMessage({ ok: false, text: (err as Error).message }); }
+    const next = { ...plan, status };
+    const check = async () => savePlan({ ...seed(), links: db.links }, trainer, next); // mesmas mensagens nos dois modos
+    check().then(() => backend.savePlan(next)).then(
+      () => {
+        setPlan(next);
+        setMessage({ ok: true, text: status === 'published' ? `Publicado. ${userById(db, student)?.name} já pode treinar.` : 'Rascunho salvo.' });
+      },
+      (err: Error) => setMessage({ ok: false, text: err.message }),
+    );
   };
 
   return (

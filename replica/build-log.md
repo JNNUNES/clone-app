@@ -14,4 +14,4 @@
 
 Dados de demonstração em `localStorage` (`apps/web/lib/store.ts`); não é segurança real. Componentes sem página isolada: usam as classes de `app/globals.css`.
 
-Ao ligar o Supabase: a execução hoje guarda uma cópia dos itens do dia; no banco é preciso decidir se o treino aberto lê o plano atual ou ganha a mesma cópia.
+Supabase: o treino guarda uma cópia dos itens do dia (`sessions.items`). Ver `backend.md`.

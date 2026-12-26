@@ -45,6 +45,7 @@ create table invites (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references organizations(id) on delete cascade,
   trainer_id uuid references profiles(id) on delete cascade,
+  name text not null,
   email text not null,
   role text not null check (role in ('trainer','student')),
   token_hash text not null unique,
@@ -135,6 +136,7 @@ create table sessions (
   student_id uuid not null references profiles(id) on delete cascade,
   day_id uuid references plan_days(id) on delete set null,
   day_name text not null default '', -- mantem o historico se o dia for removido
+  items jsonb not null default '[]', -- copia dos itens do dia no inicio do treino
   started_at timestamptz not null,
   finished_at timestamptz,
   comment text,
@@ -318,7 +320,7 @@ create policy session_trainer on sessions for select using (app.trains(org_id, s
 
 create policy log_self on set_logs for all
   using (exists (select 1 from sessions s where s.id = session_id and s.student_id = auth.uid()))
-  with check (exists (select 1 from sessions s where s.id = session_id and s.student_id = auth.uid()));
+  with check (exists (select 1 from sessions s where s.id = session_id and s.student_id = auth.uid() and s.finished_at is null));
 create policy log_trainer on set_logs for select using (
   exists (select 1 from sessions s where s.id = session_id));
 

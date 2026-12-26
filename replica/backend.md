@@ -1,0 +1,32 @@
+# Backend (Supabase)
+
+Migrações em `supabase/migrations/`. Sem variáveis de ambiente o app roda em demonstração. **Nenhuma chave secreta é usada pelo app.**
+
+## Ligar a um projeto real (feito pelo dono do projeto)
+
+1. Criar um projeto em https://supabase.com (região São Paulo, se disponível).
+2. Na raiz do repositório: `npx --prefix apps/web supabase login`, depois `... supabase link` e `... supabase db push`.
+3. Copiar `apps/web/.env.example` para `apps/web/.env.local` e preencher a URL do projeto e a chave **publishable**. Nunca a secret/service_role.
+4. No painel, Authentication > URL Configuration: definir a Site URL e liberar `<site>/**` em Redirect URLs.
+5. Manter a confirmação de e-mail **ligada** (o convite depende de o e-mail ser do aluno). Senha mínima de 8 caracteres.
+
+O envio de e-mail padrão do Supabase é muito limitado; configurar SMTP próprio antes de convidar alunos de verdade.
+
+## Verificação de segurança
+
+- [x] Row level security em todas as tabelas; testado com outro aluno, outro personal e visitante
+- [x] Nenhum segredo no código ou no navegador (`.env*` ignorado pelo git)
+- [x] Convite: token guardado só como hash, vale 7 dias, uso único, exige o e-mail convidado
+- [x] Validação no banco (restrições e funções)
+- [ ] Testado em um projeto Supabase hospedado (só o local foi testado)
+- [ ] Confirmação de e-mail testada (no ambiente local ela fica desligada)
+- [ ] Limites de tentativas (conferir no painel)
+- [ ] Recuperação de senha, login com Google/Apple
+- [ ] Exportar e excluir conta (obrigatório antes de publicar)
+- [ ] Envio do convite por e-mail
+- [ ] Termos e política de privacidade
+
+## Limites conhecidos
+
+- A tela carrega tudo o que o usuário pode ver de uma vez (até 200 treinos); paginar antes de crescer.
+- Um papel e uma organização por conta na interface.

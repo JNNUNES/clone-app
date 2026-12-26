@@ -35,3 +35,13 @@ npm run dev
 ```
 
 Abra http://localhost:3000. Testes: `npm test` e, após `npm run build`, `npm run e2e`.
+
+## Com banco de dados
+
+Para um projeto real, ver `replica/backend.md`. Para testar localmente (precisa de Docker), na raiz:
+
+```bash
+npx --prefix apps/web supabase start
+```
+
+Use a URL e a chave publishable mostradas em `apps/web/.env.local`, faça `npm run build` e rode `npx playwright test -c playwright.supabase.config.ts`.

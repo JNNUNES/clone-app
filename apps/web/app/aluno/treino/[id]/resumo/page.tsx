@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Page, when } from '@/components/ui';
-import { sessionById, setComment, volumeKg } from '@/lib/store';
-import { mutate } from '@/lib/use-db';
+import { Page, run, when } from '@/components/ui';
+import { sessionById, volumeKg } from '@/lib/store';
+import { backend } from '@/lib/backend';
 
 export default function Resumo() {
   const { id } = useParams<{ id: string }>();
@@ -22,7 +22,7 @@ export default function Resumo() {
               <p>{count('done')} série(s) feitas · {count('skipped')} pulada(s) · {volumeKg(s)} kg de volume</p>
             </div>
             <label className="field">Comentário para o personal
-              <textarea className="input" rows={3} maxLength={500} defaultValue={s.comment} onBlur={(e) => mutate((d) => setComment(d, me.id, id, e.target.value))} />
+              <textarea className="input" rows={3} maxLength={500} defaultValue={s.comment} onBlur={(e) => run(() => backend.setComment(id, e.target.value))} />
             </label>
             <Link className="btn" href="/aluno">Concluir</Link>
           </>

@@ -2,21 +2,24 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Page, when } from '@/components/ui';
-import { invite, pendingInvites, planFor, sessionsOf, studentsOf } from '@/lib/store';
-import { mutate } from '@/lib/use-db';
+import { pendingInvites, planFor, sessionsOf, studentsOf } from '@/lib/store';
+import { backend } from '@/lib/backend';
 
 export default function Alunos() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  const [link, setLink] = useState<{ name: string; token: string } | null>(null);
   return (
     <Page role="trainer" title="Alunos">
       {(db, me) => (
         <>
           <form className="card" noValidate onSubmit={(e) => {
             e.preventDefault();
-            try { mutate((d) => invite(d, me.id, name, email)); setName(''); setEmail(''); setError(''); }
-            catch (err) { setError((err as Error).message); }
+            backend.invite(name, email).then(
+              (token) => { setLink({ name, token }); setName(''); setEmail(''); setError(''); },
+              (err: Error) => setError(err.message),
+            );
           }}>
             <h2>Convidar aluno</h2>
             <div className="row">
@@ -26,8 +29,9 @@ export default function Alunos() {
             </div>
             {error && <p className="err" role="alert">{error}</p>}
             {pendingInvites(db, me.id).map((i) => (
-              <p key={i.token} className="muted">Convite pendente de {i.name}: <Link className="underline" href={`/convite/${i.token}`}>abrir link do convite</Link></p>
+              <p key={i.email} className="muted">Convite pendente: {i.name} ({i.email})</p>
             ))}
+            {link && <p role="status">Envie para {link.name}: <Link className="underline break-all" href={`/convite/${link.token}`}>abrir link do convite</Link><br /><span className="muted">Copie o link agora. Ele vale 7 dias.</span></p>}
           </form>
           {studentsOf(db, me.id).length === 0 && <p className="muted">Nenhum aluno ainda. Gere um convite para começar.</p>}
           {studentsOf(db, me.id).map((u) => {

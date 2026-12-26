@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { Page, when } from '@/components/ui';
-import { addNote, notesFor, planFor, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
-import { mutate } from '@/lib/use-db';
+import { Page, run, when } from '@/components/ui';
+import { notesFor, planFor, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
+import { backend } from '@/lib/backend';
 
 export default function Ficha() {
   const { id } = useParams<{ id: string }>();
@@ -35,7 +35,7 @@ export default function Ficha() {
                 {s.comment && <p>“{s.comment}”</p>}
               </details>
             ))}
-            <form className="card" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; mutate((d) => addNote(d, me.id, id, note)); setNote(''); }}>
+            <form className="card" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; run(() => backend.addNote(id, note).then(() => setNote(''))); }}>
               <h2>Anotações privadas</h2>
               {notesFor(db, me.id, id).map((n) => <p key={n.id}><span className="muted">{when(n.createdAt)}</span><br />{n.body}</p>)}
               <label className="field">Nova anotação<textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>

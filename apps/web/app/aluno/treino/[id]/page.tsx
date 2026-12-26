@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
-import { Page } from '@/components/ui';
-import { finishSession, logSet, pendingSets, sessionById, type Db, type Item, type Session } from '@/lib/store';
-import { mutate } from '@/lib/use-db';
+import { Page, run } from '@/components/ui';
+import { pendingSets, sessionById, type Db, type Item, type Session } from '@/lib/store';
+import { backend } from '@/lib/backend';
 
 export default function TreinoPage() {
   const { id } = useParams<{ id: string }>();
@@ -15,7 +15,7 @@ export default function TreinoPage() {
         const s = sessionById(db, me.id, id);
         if (!s) return <p className="muted">Treino não encontrado.</p>;
         if (s.finishedAt) return <Link className="btn" href={`/aluno/treino/${id}/resumo`}>Treino encerrado. Ver resumo</Link>;
-        return <Treino db={db} me={me.id} s={s} />;
+        return <Treino db={db} s={s} />;
       }}
     </Page>
   );
@@ -23,7 +23,7 @@ export default function TreinoPage() {
 
 const done = (s: Session, item: Item) => s.logs.filter((l) => l.exerciseId === item.exerciseId && l.status === 'done').length;
 
-function Treino({ db, me, s }: { db: Db; me: string; s: Session }) {
+function Treino({ db, s }: { db: Db; s: Session }) {
   const router = useRouter();
   const [current, setCurrent] = useState(() => Math.max(0, s.items.findIndex((i) => done(s, i) < i.sets)));
   const [restEnd, setRestEnd] = useState(0);
@@ -44,8 +44,7 @@ function Treino({ db, me, s }: { db: Db; me: string; s: Session }) {
   const finish = () => {
     const n = pendingSets(s);
     if (n > 0 && !confirm(`Ainda há ${n} série(s) por fazer. Encerrar mesmo assim?`)) return;
-    mutate((d) => finishSession(d, me, s.id));
-    router.push(`/aluno/treino/${s.id}/resumo`);
+    run(() => backend.finishSession(s.id).then(() => router.push(`/aluno/treino/${s.id}/resumo`)));
   };
 
   return (
@@ -64,7 +63,7 @@ function Treino({ db, me, s }: { db: Db; me: string; s: Session }) {
         <div className="sets muted"><span>Nº</span><span>Carga (kg)</span><span>Repetições</span><span /></div>
         {Array.from({ length: item.sets }, (_, k) => (
           <SetRow key={`${item.exerciseId}-${k}`} item={item} s={s} n={k + 1} onDone={(reps, loadKg) => {
-            mutate((d) => logSet(d, me, s.id, { exerciseId: item.exerciseId, setNumber: k + 1, reps, loadKg, status: 'done' }));
+            run(() => backend.logSet(s.id, { exerciseId: item.exerciseId, setNumber: k + 1, reps, loadKg, status: 'done' }));
             if (item.restSeconds) { setNow(Date.now()); setRestEnd(Date.now() + item.restSeconds * 1000); }
           }} />
         ))}

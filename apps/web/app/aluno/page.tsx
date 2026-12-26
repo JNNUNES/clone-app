@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Page, when } from '@/components/ui';
-import { planFor, sessionsOf, startSession } from '@/lib/store';
-import { mutate } from '@/lib/use-db';
+import { Page, run, when } from '@/components/ui';
+import { planFor, sessionsOf } from '@/lib/store';
+import { backend } from '@/lib/backend';
 
 export default function Treinos() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function Treinos() {
                 <section key={day.id} className="card">
                   <div className="between">
                     <div><h2>{day.name}</h2><p className="muted">{plan.name} · {day.items.length} exercício(s)</p></div>
-                    <button className="btn" onClick={() => router.push(`/aluno/treino/${mutate((d) => startSession(d, me.id, day.id))}`)}>{open ? 'Continuar' : 'Começar'}</button>
+                    <button className="btn" onClick={() => run(async () => router.push(`/aluno/treino/${await backend.startSession(day.id)}`))}>{open ? 'Continuar' : 'Começar'}</button>
                   </div>
                 </section>
               );
