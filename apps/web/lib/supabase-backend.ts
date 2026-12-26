@@ -88,6 +88,9 @@ export const remote: Backend = {
   async savePlan(plan) { checkPlan(plan); await rpc('save_plan', { plan }); },
   async deleteRoutine(id) { ok(await supabase().from('plans').delete().eq('id', id)); notify(); },
   startSession: (day) => rpc<string>('start_session', { day }),
+  startQuick: (list) => rpc<string>('start_quick_session', { list }),
+  swapExercise: (session, old_id, new_item) => rpc('swap_exercise', { session, old_id, new_item }),
+  async discardSession(id) { ok(await supabase().from('sessions').delete().eq('id', id).is('finished_at', null)); notify(); },
   async logSet(sessionId, log) {
     ok(await supabase().from('set_logs').upsert({
       id: crypto.randomUUID(), session_id: sessionId, exercise_id: log.exerciseId, set_number: log.setNumber,

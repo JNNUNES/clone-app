@@ -67,6 +67,7 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await student.reload();
   await expect(student.getByRole('button', { name: 'Começar' })).toHaveCount(2);
   await student.getByRole('button', { name: 'Começar' }).first().click();
+  await expect(student.getByLabel('Carga da série 1')).toHaveValue('22,5');
   await student.getByRole('button', { name: 'Concluir série 1' }).click();
   await expect(student.getByRole('button', { name: 'Atualizar série 1' })).toBeVisible();
   await student.getByRole('button', { name: 'Atualizar série 1' }).click();
@@ -94,6 +95,26 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await expect(student.getByText('Minutos')).toBeVisible();
   await student.getByRole('link', { name: '← Voltar' }).click();
   await expect(student.getByRole('button', { name: 'Continuar' })).toBeVisible();
+
+  // treino imediato com troca, gravados no banco; depois descarta
+  await student.getByRole('link', { name: /Treino imediato/ }).click();
+  await student.getByRole('button', { name: 'Começar treino' }).click();
+  await student.getByRole('button', { name: 'Concluir série 1' }).click();
+  await expect(student.getByRole('button', { name: 'Atualizar série 1' })).toBeVisible();
+  const before_ = (await student.getByRole('heading', { level: 2 }).textContent())!;
+  await student.getByRole('button', { name: 'Trocar exercício' }).click();
+  const option = student.getByRole('dialog').locator('.pick-row').first();
+  const next = (await option.locator('b').textContent())!;
+  await option.click();
+  await expect(student.getByRole('heading', { name: next, exact: true })).toBeVisible();
+  await student.reload();
+  await student.getByRole('button', { name: next, exact: true }).click();
+  await expect(student.getByText(`No lugar de ${before_}`)).toBeVisible();
+  await expect(student.getByText('Meta: 2 ×')).toBeVisible();
+  await student.getByRole('button', { name: 'Descartar treino' }).click();
+  await expect(student.getByRole('link', { name: /receba um treino pronto/ })).toBeVisible();
+  await student.reload();
+  await expect(student.getByRole('link', { name: /receba um treino pronto/ })).toBeVisible();
 
   // favorito e medidas gravam e voltam do banco
   await tab('Exercícios');

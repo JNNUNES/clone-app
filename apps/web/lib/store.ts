@@ -5,7 +5,8 @@ import { CATALOG, type Exercise } from './catalog.ts';
 export type { Exercise };
 export type Role = 'trainer' | 'student';
 export type User = { id: string; name: string; email: string; role: Role };
-export type Item = { exerciseId: string; sets: number; reps: string; loadKg: number | null; restSeconds: number };
+/** `swappedFrom`: so em treinos; exercicio que estava no lugar deste antes da troca. */
+export type Item = { exerciseId: string; sets: number; reps: string; loadKg: number | null; restSeconds: number; swappedFrom?: string };
 /** `weekday`: 0 = domingo. */
 export type Day = { id: string; name: string; weekday?: number | null; items: Item[] };
 /** `own`: rotina criada pelo aluno; o personal ve, mas nao edita. */
@@ -133,6 +134,38 @@ export function startSession(db: Db, actor: string, dayId: string): string {
   const id = uid();
   db.sessions.push({ id, studentId: actor, dayId, dayName: day!.name, items: structuredClone(day!.items), startedAt: new Date().toISOString(), finishedAt: null, comment: '', logs: [] });
   return id;
+}
+/** Treino sem plano, montado na hora. Um aberto por vez. */
+export function startQuick(db: Db, actor: string, items: Item[]): string {
+  need(userById(db, actor)?.role === 'student', 'Só o aluno treina.');
+  need(!db.sessions.some((s) => s.studentId === actor && !s.dayId && !s.finishedAt), 'Você já tem um treino aberto. Encerre ou descarte antes de começar outro.');
+  need(items.length >= 1 && items.length <= 20, 'O treino precisa de 1 a 20 exercícios.');
+  need(new Set(items.map((i) => i.exerciseId)).size === items.length && items.every((i) => db.exercises.some((e) => e.id === i.exerciseId)), 'Exercício repetido ou não encontrado.');
+  const id = uid();
+  db.sessions.push({ id, studentId: actor, dayId: '', dayName: 'Treino imediato', items: structuredClone(items), startedAt: new Date().toISOString(), finishedAt: null, comment: '', logs: [] });
+  return id;
+}
+export function discardSession(db: Db, actor: string, id: string): void {
+  ownOpen(db, actor, id);
+  db.sessions = db.sessions.filter((s) => s.id !== id);
+}
+/** Vale so para o treino aberto. Series feitas ficam no exercicio antigo; as que faltam passam para o novo.
+ *  Trocar de volta para a origem junta as series. Mesma regra de swap_exercise no banco. */
+export function swapExercise(db: Db, actor: string, sessionId: string, oldId: string, to: Item): void {
+  const s = ownOpen(db, actor, sessionId);
+  const at = s.items.findIndex((i) => i.exerciseId === oldId);
+  need(at >= 0, 'Exercício fora deste treino.');
+  need(db.exercises.some((e) => e.id === to.exerciseId), 'Exercício não encontrado.');
+  const old = s.items[at], back = s.items.find((i) => i.exerciseId === to.exerciseId);
+  need(!back || (back !== old && old.swappedFrom === to.exerciseId), 'Este exercício já está no treino.');
+  const did = s.logs.filter((l) => l.exerciseId === oldId && l.status === 'done').sort((a, b) => a.setNumber - b.setNumber);
+  const missing = old.sets - did.length;
+  need(missing >= 1, 'Todas as séries deste exercício já foram feitas.');
+  did.forEach((l, n) => { l.setNumber = n + 1; });
+  const origin = did.length ? oldId : old.swappedFrom ?? oldId;
+  const fresh: Item = { exerciseId: to.exerciseId, sets: missing, reps: to.reps, loadKg: to.loadKg, restSeconds: to.restSeconds, ...(origin === to.exerciseId ? {} : { swappedFrom: origin }) };
+  if (back) back.sets += missing;
+  s.items.splice(at, 1, ...(did.length ? [{ ...old, sets: did.length }] : []), ...(back ? [] : [fresh]));
 }
 function ownOpen(db: Db, actor: string, id: string): Session {
   const s = db.sessions.find((x) => x.id === id && x.studentId === actor);

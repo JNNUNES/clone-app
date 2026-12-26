@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CATALOG, MUSCLES } from './catalog.ts';
 import * as i from './insights.ts';
-import { PROGRAMS, programPlan } from './programs.ts';
+import { GOALS, LEVELS, PROGRAMS, programPlan } from './programs.ts';
+import * as k from './quick.ts';
 import * as s from './store.ts';
 
 const none: i.Filter = { q: '', muscle: '', equipment: '', onlyFavorites: false };
@@ -109,4 +110,69 @@ test('rotinas: aluno cria varias; personal ve, mas nao edita nem apaga; plano do
   s.deleteRoutine(db, ana, b.id);
   assert.deepEqual(s.routinesOf(db, ana, ana).map((r) => r.id), [a.id]);
   assert.equal(s.sessionsOf(db, ana, ana).length, 1);
+});
+
+test('trocar: feitas ficam, restantes passam; voltar junta; repetido e concluido recusados', () => {
+  const db = s.seed();
+  const ana = s.acceptInvite(db, s.invite(db, 't1', 'Ana', 'ana@x.test'), true);
+  const it = (exerciseId: string, sets = 3): s.Item => ({ exerciseId, sets, reps: '10', loadKg: null, restSeconds: 90 });
+  const id = s.startQuick(db, ana, [it('supino'), it('remada')]);
+  assert.throws(() => s.startQuick(db, ana, [it('supino')]), /aberto/);
+  assert.throws(() => s.swapExercise(db, 't1', id, 'supino', it('crucifixo')));
+  assert.throws(() => s.swapExercise(db, ana, id, 'supino', it('remada')), /já está/);
+  const x = db.sessions[0], view = () => x.items.map((i) => [i.exerciseId, i.sets, i.swappedFrom]);
+  // sem serie feita: substitui e volta
+  s.swapExercise(db, ana, id, 'supino', it('crucifixo'));
+  assert.deepEqual(view(), [['crucifixo', 3, 'supino'], ['remada', 3, undefined]]);
+  s.swapExercise(db, ana, id, 'crucifixo', it('supino'));
+  assert.deepEqual(view(), [['supino', 3, undefined], ['remada', 3, undefined]]);
+  // so a serie 2 feita: vira a 1 e sobram duas
+  s.logSet(db, ana, id, { exerciseId: 'supino', setNumber: 2, reps: 10, loadKg: 20, status: 'done' });
+  s.swapExercise(db, ana, id, 'supino', it('crucifixo'));
+  assert.deepEqual(view(), [['supino', 1, undefined], ['crucifixo', 2, 'supino'], ['remada', 3, undefined]]);
+  assert.equal(x.logs[0].setNumber, 1);
+  assert.equal(s.pendingSets(x), 5);
+  assert.throws(() => s.swapExercise(db, ana, id, 'supino', it('peck-deck')), /já foram feitas/);
+  s.swapExercise(db, ana, id, 'crucifixo', it('supino'));
+  assert.deepEqual(view(), [['supino', 3, undefined], ['remada', 3, undefined]]);
+  s.finishSession(db, ana, id);
+  assert.equal(x.logs.length, 6);
+  assert.throws(() => s.discardSession(db, ana, id));
+  const other = s.startQuick(db, ana, [it('supino')]);
+  s.discardSession(db, ana, other);
+  assert.equal(db.sessions.length, 1);
+  assert.equal(k.lastLoad(db.sessions, 'supino'), 20);
+});
+
+test('sugestoes de troca: mesmo musculo principal primeiro; todo exercicio tem alternativa', () => {
+  const by = (id: string) => CATALOG.find((e) => e.id === id)!;
+  assert.deepEqual(k.similar(by('supino'), CATALOG).slice(0, 2).map((e) => e.muscles[0]), ['Peito', 'Peito']);
+  for (const e of CATALOG) assert.ok(k.similar(e, CATALOG).length || e.muscles[0] === 'Antebraço', e.name);
+  const old: s.Item = { exerciseId: 'remada', sets: 4, reps: '8', loadKg: 50, restSeconds: 120 };
+  assert.deepEqual(k.replacement(by('puxada'), old, []), { exerciseId: 'puxada', sets: 4, reps: '8', loadKg: null, restSeconds: 120 });
+  assert.equal(k.replacement(by('prancha'), old, []).reps, '30 s');
+});
+
+test('treino imediato: respeita tempo, equipamento e nivel em todas as combinacoes', () => {
+  const by = new Map(CATALOG.map((e) => [e.id, e]));
+  for (const kit of Object.keys(k.KITS)) for (const minutes of k.DURATIONS) for (const level of LEVELS) for (const goal of GOALS)
+    for (const muscles of [[], ['Peito'], ['Costas', 'Bíceps'], ['Cardio']] as k.Prefs['muscles'][]) for (const variant of [0, 1, 5]) {
+      const p = { kit, minutes, level, goal, muscles }, label = JSON.stringify([p, variant]);
+      const items = k.quickWorkout(CATALOG, p, [], new Set(), variant);
+      const list = items.map((x) => by.get(x.exerciseId)!);
+      assert.equal(new Set(list).size, list.length, label);
+      if (items.length > 1) assert.ok(i.estimateMinutes({ items }) <= minutes + 2, label);
+      if (k.KITS[kit].length) assert.ok(list.every((e) => k.KITS[kit].includes(e.equipment)), label);
+      if (level === 'Iniciante') assert.ok(list.every((e) => !['Barra', 'Barra fixa', 'Kettlebell'].includes(e.equipment)), label);
+      if (muscles.length && goal !== 'Emagrecimento') assert.ok(list.every((e) => e.muscles.some((m) => muscles.includes(m))), label);
+      if (!muscles.length) assert.ok(i.estimateMinutes({ items }) >= Math.min(minutes, 30) * 0.6, label + i.estimateMinutes({ items }));
+      if (goal === 'Emagrecimento' && kit === 'Academia') assert.ok(list.some((e) => e.muscles[0] === 'Cardio'), label);
+    }
+  const full: k.Prefs = { ...k.DEFAULT_PREFS };
+  assert.notDeepEqual(k.quickWorkout(CATALOG, full, [], new Set(), 0), k.quickWorkout(CATALOG, full, [], new Set(), 1));
+  // musculo treinado ontem vai para o fim da fila
+  const yesterday = session(new Date(Date.now() - 864e5).toISOString(), [['agachamento', 10, 50]]);
+  const has = (list: s.Item[]) => list.some((x) => by.get(x.exerciseId)!.muscles[0] === 'Quadríceps');
+  assert.ok(has(k.quickWorkout(CATALOG, { ...full, minutes: 20 }, [], new Set())));
+  assert.ok(!has(k.quickWorkout(CATALOG, { ...full, minutes: 20 }, [yesterday], new Set())));
 });

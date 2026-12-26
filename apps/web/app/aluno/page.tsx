@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check } from 'lucide-react';
+import { Check, Zap } from 'lucide-react';
 import { Page, run, WEEKDAYS, when } from '@/components/ui';
 import { backend } from '@/lib/backend';
 import { estimateMinutes, trainedDays } from '@/lib/insights';
@@ -15,9 +15,15 @@ export default function Treinos() {
         const routines = routinesOf(db, me.id, me.id);
         const sessions = sessionsOf(db, me.id, me.id);
         const last = sessions.find((s) => s.finishedAt);
+        const days = new Set([plan, ...routines].flatMap((p) => p?.days.map((d) => d.id) ?? []));
+        const loose = sessions.filter((s) => !s.finishedAt && !days.has(s.dayId)); // imediato, ou dia que saiu do plano
         return (
           <>
             <Semana sessions={sessions} plans={plan ? [plan, ...routines] : routines} />
+            {loose.map((s) => (
+              <div key={s.id} className="card day"><div><b>{s.dayName}</b><p className="muted">Aberto em {when(s.startedAt)}</p></div><Link className="btn" href={`/aluno/treino/${s.id}`}>Continuar</Link></div>
+            ))}
+            {!loose.some((s) => !s.dayId) && <Link className="card" href="/aluno/imediato"><b><Zap size={18} aria-hidden style={{ display: 'inline', verticalAlign: '-3px' }} /> Treino imediato</b><span className="muted">Diga o tempo e o equipamento e receba um treino pronto.</span></Link>}
             <h2>Plano do personal</h2>
             {plan ? <Dias plan={plan} sessions={sessions} /> : <p className="card muted">Seu personal ainda não publicou um plano.</p>}
             <div className="between"><h2>Minhas rotinas</h2><Link className="link" href="/aluno/explorar">Ver planos prontos</Link></div>

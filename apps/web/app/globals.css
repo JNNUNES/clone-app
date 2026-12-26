@@ -17,6 +17,7 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--size-touch); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; }
   .btn.sec { background: transparent; color: var(--c-text); border-color: var(--c-border-input); }
   .btn.ghost { background: transparent; color: var(--c-text); border-color: transparent; }
+  .btn.err { color: var(--c-danger); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .field { display: grid; gap: var(--sp-1); font-size: var(--fs-sm); min-width: 0; }
   .input { width: 100%; min-height: var(--size-touch); padding: 0 var(--sp-3); border: 1px solid var(--c-border-input); border-radius: var(--r-sm); background: var(--c-surface-2); color: var(--c-text); font-size: var(--fs-base); }
@@ -71,6 +72,13 @@
   .split ul { display: grid; gap: var(--sp-2); }
   .link { color: var(--c-accent); font-weight: 600; font-size: var(--fs-sm); }
   .tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); color: var(--c-text-muted); }
+  .dialog { margin: auto; width: min(560px, calc(100vw - 2 * var(--sp-4))); max-height: 85dvh; overflow-y: auto; background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: var(--sp-4); }
+  .dialog::backdrop { background: rgb(0 0 0 / .7); }
+  .dialog > div { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr); }
+  .dialog .list { grid-template-columns: minmax(0, 1fr); }
+  .exercise button.pick-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); text-align: left; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .chips .btn { min-height: 44px; padding: 0 var(--sp-3); }
   .bars { display: grid; gap: var(--sp-2); font-size: var(--fs-sm); }
   .bars li { display: grid; grid-template-columns: 128px 1fr 32px; align-items: center; gap: var(--sp-2); }
   .bars i { height: 10px; min-width: 4px; background: var(--c-accent); border-radius: 0 4px 4px 0; }

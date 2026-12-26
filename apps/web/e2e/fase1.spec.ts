@@ -124,12 +124,67 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await expect(page.locator('.stats')).toContainText('24,4');
   expect(await noOverflow()).toBe(true);
 
+  // treino imediato: preferencias, ajuste da lista, troca durante o treino
+  await tab('Treinos').click();
+  await page.getByRole('link', { name: /Treino imediato/ }).click();
+  await page.getByLabel('Equipamento').selectOption('Só peso do corpo');
+  await page.getByText('Músculos: corpo todo').click();
+  await page.getByRole('button', { name: 'Costas' }).click();
+  await expect(page.getByText('Ficou de fora: Costas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Começar treino' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Costas' }).click();
+  await page.getByLabel('Equipamento').selectOption('Academia');
+  await page.getByRole('button', { name: 'Peito' }).click();
+  await page.getByRole('button', { name: '45 min' }).click();
+  await page.reload();
+  await expect(page.getByText('Músculos: Peito')).toBeVisible(); // escolhas mantidas
+  expect(await noOverflow()).toBe(true);
+  const rows = page.locator('li.day');
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(2);
+  const first = (await rows.first().locator('b').textContent())!;
+  await page.getByRole('button', { name: 'Gerar outro' }).click();
+  await expect(rows.first().locator('b')).not.toHaveText(first);
+  await rows.last().getByRole('button', { name: /^Tirar/ }).click();
+  await rows.first().getByRole('button', { name: /^Trocar/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Buscar outro exercício').fill('remada curvada');
+  await dialog.getByRole('button', { name: /Remada curvada/ }).click();
+  await expect(rows.first().locator('b')).toHaveText('Remada curvada');
+  await page.getByRole('button', { name: 'Começar treino' }).click();
+  await expect(page.getByRole('heading', { name: 'Remada curvada' })).toBeVisible();
+  await page.getByRole('button', { name: 'Concluir série 1' }).click();
+  await page.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Trocar exercício' }).click();
+  await expect(dialog.getByText('séries já feitas ficam')).toBeVisible();
+  expect(await noOverflow()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Trocar exercício' }).click();
+  await dialog.getByRole('button', { name: /Puxada na frente/ }).click();
+  await expect(page.getByRole('heading', { name: 'Puxada na frente' })).toBeVisible();
+  await expect(page.getByText('No lugar de Remada curvada')).toBeVisible();
+  await expect(page.getByText('Meta: 2 × 10')).toBeVisible();
+  await page.getByRole('link', { name: '← Voltar' }).click();
+  await expect(page.getByRole('link', { name: /receba um treino pronto/ })).toHaveCount(0);
+  await page.locator('.card.day', { hasText: 'Treino imediato' }).getByRole('link', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'Encerrar treino' }).click();
+  await expect(page.getByText('1 série(s) feitas')).toBeVisible();
+  await page.getByRole('link', { name: 'Concluir' }).click();
+  // descartar nao deixa rastro
+  await page.getByRole('link', { name: /Treino imediato/ }).first().click();
+  await page.getByRole('button', { name: 'Começar treino' }).click();
+  await page.getByRole('button', { name: 'Descartar treino' }).click();
+  await expect(page.getByRole('link', { name: /receba um treino pronto/ })).toBeVisible();
+
   await page.getByRole('button', { name: 'Sair' }).click();
   await page.getByRole('button', { name: 'Entrar como personal' }).click();
   await page.getByRole('link', { name: /Ana Teste/ }).click();
   await expect(page.getByText('Peso 70,5 kg (meta 68 kg) · Cintura 80 cm')).toBeVisible();
   await expect(page.getByText('Rotina do aluno: Minha casa')).toBeVisible();
-  await page.locator('summary', { hasText: 'kg de volume' }).click();
+  await page.locator('summary', { hasText: 'Treino imediato' }).click();
+  await expect(page.getByText('Trocou Remada curvada por Puxada na frente')).toBeVisible();
+  await page.locator('summary', { hasText: '200 kg de volume' }).click();
   await expect(page.getByText('“Aparelho ocupado”')).toBeVisible();
   expect(errors).toEqual([]);
 });

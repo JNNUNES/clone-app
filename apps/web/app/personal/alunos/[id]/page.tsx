@@ -50,6 +50,7 @@ export default function Ficha() {
                 <ul className="muted">
                   {s.logs.map((l) => <li key={l.exerciseId + l.setNumber}>{name(l.exerciseId)}, série {l.setNumber}: {l.status === 'done' ? setText(l.reps, logUnit(s, l.exerciseId), l.loadKg) : 'pulada'}</li>)}
                 </ul>
+                {s.items.filter((i) => i.swappedFrom).map((i) => <p key={i.exerciseId} className="muted">Trocou {name(i.swappedFrom!)} por {name(i.exerciseId)}</p>)}
                 {s.comment && <p>“{s.comment}”</p>}
               </details>
             ))}

@@ -5,7 +5,7 @@ Questionario inicial de objetivo e nivel,aluno,must,yes,no,
 Montar treino proprio,aluno,must,yes,no,
 Executar treino registrando series repeticoes e carga,aluno,must,yes,yes,demonstracao
 Cronometro de descanso,aluno,must,yes,yes,sem som
-Trocar exercicio durante o treino,aluno,must,yes,no,
+Trocar exercicio durante o treino,aluno,must,yes,yes,so no treino aberto; o personal ve a troca
 Treinar sem internet,aluno,must,yes,no,
 Biblioteca de exercicios com instrucoes,aluno,must,yes,partial,64 exercicios com texto e mapa muscular proprios; sem foto nem video
 Historico de treinos,aluno,must,yes,yes,
@@ -41,7 +41,7 @@ Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),alun
 Buscar e filtrar exercicios por musculo e equipamento,aluno,must,yes,yes,
 Ajustar series carga descanso e nota de um exercicio,aluno,must,yes,partial,so o personal no plano; sem nota
 Rotinas com dias de treino por dia da semana,aluno,should,yes,yes,personal ve e nao edita
-Treino imediato gerado pelas preferencias,aluno,should,yes,no,
+Treino imediato gerado pelas preferencias,aluno,should,yes,yes,regras simples; ajustavel antes de comecar
 Mapa do corpo para escolher musculos,aluno,should,yes,yes,desenho proprio
 Criar exercicio proprio,aluno,should,yes,no,
 Estatisticas por exercicio (volume 1RM carga repeticoes),aluno,should,yes,yes,
