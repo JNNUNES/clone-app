@@ -21,7 +21,7 @@ export default function Entrada() {
   return (
     <main className="page" style={{ maxWidth: 420 }}>
       {state.error && <p className="err" role="alert">{state.error}</p>}
-      {!state.actor ? <><h1>Treinos</h1><AuthForm /><p className="muted">É aluno? Abra o link de convite do seu personal.</p></> : (
+      {!state.actor ? <><h1>IF-APP</h1><AuthForm /><p className="muted">É aluno? Abra o link de convite do seu personal.</p></> : (
         <>
           <h1>Primeiro acesso</h1>
           <form className="card" onSubmit={async (e) => {

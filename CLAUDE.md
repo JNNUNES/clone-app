@@ -1,11 +1,13 @@
 # clone-app — guia de retomada
 
-Produto próprio de treinos (aluno, personal, administração), inspirado nos recursos públicos do Gym WP. Responder em português.
+**IF-APP**: produto próprio de treinos (aluno, personal, administração), inspirado nos recursos do Gym WP. Responder em português.
+
+Identidade: `replica/design/IF-APP_PALETA_DE_CORES.md` (tema escuro único, destaque turquesa). Cores só por token.
 
 Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/features.csv`, `supabase/migrations/`.
 
 ## Estado (2026-12-26)
-- Feito: reconhecimento, arquitetura e design (`replica/design/`; cores neutras até `replica-brand`; rodar `build.py` após mudar `tokens.json`).
+- Feito: reconhecimento (inclui telas vistas em gravações do usuário), arquitetura e design (`replica/design/`; após mudar `tokens.json`, rodar `build.py` e copiar `tokens.css` e `tailwind.css` para `apps/web/app/`).
 - Feito: fase 1 como demonstração web em `apps/web` (dados no navegador). Ver `replica/build-log.md`.
 - Feito: integração com Supabase, testada só no ambiente local (`replica/backend.md`).
 - Pendente: projeto Supabase hospedado (o usuário cria), exportar/excluir conta, e-mail de convite, `replica-test`.

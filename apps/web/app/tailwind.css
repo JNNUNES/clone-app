@@ -2,15 +2,18 @@
 @theme inline {
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
   --color-border: var(--c-border);
   --color-border-input: var(--c-border-input);
   --color-text: var(--c-text);
   --color-text-muted: var(--c-text-muted);
   --color-accent: var(--c-accent);
   --color-on-accent: var(--c-on-accent);
-  --color-danger: var(--c-danger);
   --color-success: var(--c-success);
   --color-warning: var(--c-warning);
+  --color-urgent: var(--c-urgent);
+  --color-danger: var(--c-danger);
+  --color-info: var(--c-info);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;

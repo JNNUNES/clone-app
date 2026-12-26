@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Gera tokens.css (claro, escuro e Tailwind v4) a partir de tokens.json."""
+"""Gera tokens.css (variaveis e tema do Tailwind v4) a partir de tokens.json."""
 import json, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 t = json.load(open("tokens.json", encoding="utf-8"))
 def block(sel, colors):
     return sel + " {\n" + "".join(f"  --c-{k}: {v};\n" for k, v in colors.items()) + "}\n"
 out = "/* Gerado por build.py. Nao editar a mao. */\n"
-out += block(":root", t["color"]) + block('[data-theme="dark"]', t["colorDark"])
+out += block(":root", t["color"])
 out += ":root {\n  --font-sans: %s;\n" % t["font"]["sans"]
 for n, v in t["type"].items():
     out += f"  --fs-{n}: {v['size']/16}rem; --lh-{n}: {v['line']/16}rem; --fw-{n}: {v['weight']};\n"

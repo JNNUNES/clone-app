@@ -17,11 +17,12 @@ Data: 2026-12-26
 | 1 | site e perguntas frequentes | https://gymwp.app/ | recursos principais |
 | 2 | App Store (BR) | https://apps.apple.com/br/app/id1524374229 | recursos, preços, avaliações |
 | 3 | Google Play (BR) | https://play.google.com/store/apps/details?id=com.lealApps.pedro.gymWorkoutPlan&hl=pt_BR | recursos, avaliações |
+| 5 | duas gravações de tela enviadas pelo usuário (Android) | fora do repositório | telas do aluno observadas em 2026-12-26 |
 | 4 | termos e privacidade | https://gymwp.app/termos-privacidade-en.html | atualizados em 11/11/2026 |
 
 **Termos:** proíbem copiar o app ou o conteúdo, engenharia reversa e acesso automatizado (item 4.1). Este mapa usa só páginas públicas. Não usar conta no app para este trabalho.
 
-As telas abaixo são **propostas** a partir das descrições públicas; nenhuma foi observada dentro do app.
+As telas S01–S20 são **propostas** feitas a partir das descrições públicas. O que foi visto no app está em "Observado nas gravações".
 
 ## Ciclo principal
 
@@ -51,6 +52,30 @@ O personal monta o treino, o aluno executa e registra, o personal acompanha e aj
 | S18 | Catálogo de exercícios | admin | cadastro e mídia | |
 | S19 | Planos e cobranças | admin | assinaturas, pagamentos | atrasado, cancelado |
 | S20 | Conta e privacidade | todos | dados, exportar, excluir | |
+
+## Observado nas gravações
+
+Navegação inferior com cinco áreas: **Treinos, Atividades, Explorar, Exercícios, Corpo**. Tema escuro com destaque laranja (o nosso usa a paleta do IF-APP).
+
+| ID | tela | o que tem | relação |
+| --- | --- | --- | --- |
+| V01 | Início (Treinos) | saudação, faixa de dias da semana, treino personalizado com progresso, rotinas próprias, treino imediato, mais opções | S03, S07 |
+| V02 | Treino imediato | filtros de duração, equipamento, nível, objetivo e músculos; lista gerada; iniciar | nova |
+| V03 | Rotina | dias de treino com duração, nº de exercícios, calorias, dia da semana e último treino | S07 |
+| V04 | Dia de treino | duração, calorias, carga, exercícios, músculos alvo, iniciar, adicionar | S07 |
+| V05 | Editar exercício | tipo de registro, descanso, nota, séries com repetições e carga | S07 |
+| V06 | Exercício | animação, músculos, abas de estatísticas, instruções e histórico; volume, 1RM, carga, repetições | S06, S09 |
+| V07 | Explorar | destaques e planos prontos por objetivo, com busca por frequência, nível, objetivo e ênfase | S07 |
+| V08 | Plano pronto | descrição, etiquetas, exercícios por dia, treinar | S07 |
+| V09 | Exercícios | busca, mapa do corpo de frente e costas | S06 |
+| V10 | Lista de exercícios | filtros por músculo e equipamento, lista ou grade, favoritos, criar exercício | S06 |
+| V11 | Atividades | fadiga muscular, resumo do mês, estatísticas por período, exportar, regiões e tipos treinados | S08, S09 |
+| V12 | Histórico | calendário mensal, adicionar registro | S09 |
+| V13 | Fadiga muscular | mapa do corpo com quatro estados e lista por região | S08 |
+| V14 | Lembretes | frequência das notificações e horário por dia da semana | nova |
+| V15 | Corpo | foto, peso atual e meta, gráfico, IMC e gordura, medidas, avaliação avançada, histórico | S10 |
+
+**Não apareceu nas gravações:** execução do treino em andamento, cadastro e login, perfil, assinatura. **Nenhuma área de personal ou administração.** O áudio não foi analisado.
 
 ## Fluxos
 
@@ -92,7 +117,7 @@ Assinatura   quem paga, plano, situacao
 ## Cuidados
 
 - Dados de saúde são sensíveis pela LGPD: consentimento, acesso restrito, exportação e exclusão.
-- Biblioteca de exercícios precisa de mídia própria ou licenciada.
+- Biblioteca de exercícios precisa de mídia própria ou licenciada: as ilustrações e fotos vistas no original não podem ser usadas.
 
 ## Tamanho
 

@@ -3,14 +3,12 @@ import type { ReactNode } from 'react';
 import '@fontsource-variable/inter';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'Treinos (demonstração)' };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
-const theme = "if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'";
+export const metadata: Metadata = { title: 'IF-APP (demonstração)' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0a0a0a', colorScheme: 'dark' };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: theme }} /></head>
+    <html lang="pt-BR">
       <body>{children}</body>
     </html>
   );

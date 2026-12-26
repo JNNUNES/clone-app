@@ -11,7 +11,7 @@ export default function EntradaDemo() {
   const students = state.db.users.filter((u) => u.role === 'student');
   return (
     <main className="page" style={{ maxWidth: 420 }}>
-      <h1>Entrar</h1>
+      <h1>IF-APP</h1>
       <p className="muted">Demonstração: os dados ficam só neste navegador e não há senha. Não use dados reais.</p>
       <div className="card">
         <button className="btn" onClick={() => enter('t1', '/personal/alunos')}>Entrar como personal</button>

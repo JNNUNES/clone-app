@@ -1,29 +1,19 @@
 /* Gerado por build.py. Nao editar a mao. */
 :root {
-  --c-bg: #ffffff;
-  --c-surface: #f4f4f2;
-  --c-border: #e2e2de;
-  --c-border-input: #83837d;
-  --c-text: #171716;
-  --c-text-muted: #5c5c57;
-  --c-accent: #2b2b29;
-  --c-on-accent: #ffffff;
-  --c-danger: #b42323;
-  --c-success: #1d7146;
-  --c-warning: #8a5a00;
-}
-[data-theme="dark"] {
-  --c-bg: #121211;
-  --c-surface: #1d1d1b;
-  --c-border: #33332f;
-  --c-border-input: #77776f;
-  --c-text: #f3f3ef;
-  --c-text-muted: #b0b0a8;
-  --c-accent: #ecece6;
-  --c-on-accent: #171716;
-  --c-danger: #ff8a80;
-  --c-success: #6fd69b;
-  --c-warning: #f0bc52;
+  --c-bg: #0a0a0a;
+  --c-surface: #17191c;
+  --c-surface-2: #22252a;
+  --c-border: #30383d;
+  --c-border-input: #6b757e;
+  --c-text: #f4f5f6;
+  --c-text-muted: #a4adb7;
+  --c-accent: #1fd6c1;
+  --c-on-accent: #071714;
+  --c-success: #34d399;
+  --c-warning: #facc15;
+  --c-urgent: #fb923c;
+  --c-danger: #f87171;
+  --c-info: #60a5fa;
 }
 :root {
   --font-sans: "Inter Variable", Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
