@@ -1,14 +1,41 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { LogOut } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChartColumn, ClipboardList, Dumbbell, LogOut, Ruler } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { userById, type Db, type Role, type User } from '@/lib/store';
 import { backend, isDemo } from '@/lib/backend';
 import { useDb } from '@/lib/use-db';
 
-/** So mostra o conteudo para o papel certo, ja com os dados carregados. */
-export function Page({ role, title, back, children }: { role: Role; title: string; back?: string; children: (db: Db, me: User) => ReactNode }) {
+const TABS = [
+  { href: '/aluno', label: 'Treinos', Icon: ClipboardList },
+  { href: '/aluno/atividades', label: 'Atividades', Icon: ChartColumn },
+  { href: '/aluno/exercicios', label: 'Exercícios', Icon: Dumbbell },
+  { href: '/aluno/corpo', label: 'Corpo', Icon: Ruler },
+];
+function StudentNav() {
+  const path = usePathname();
+  return (
+    <nav className="tabs" aria-label="Principal">
+      {TABS.map(({ href, label, Icon }) => {
+        const current = href === '/aluno' ? path === href : path.startsWith(href);
+        return <Link key={href} href={href} aria-current={current ? 'page' : undefined}><Icon size={22} aria-hidden />{label}</Link>;
+      })}
+    </nav>
+  );
+}
+
+/** Opcoes lado a lado, uma escolhida. */
+export function Segmented<T extends string | number>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="seg" role="group" aria-label={label}>
+      {options.map(([v, text]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>{text}</button>)}
+    </div>
+  );
+}
+
+/** So mostra o conteudo para o papel certo, ja com os dados carregados. `focus` esconde o menu. */
+export function Page({ role, title, back, focus, children }: { role: Role; title: string; back?: string; focus?: boolean; children: (db: Db, me: User) => ReactNode }) {
   const state = useDb();
   const router = useRouter();
   if (!state) return <main className="page"><p className="muted" role="status">Carregando…</p></main>;
@@ -16,8 +43,9 @@ export function Page({ role, title, back, children }: { role: Role; title: strin
   const me = state.actor ? userById(state.db, state.actor) : undefined;
   if (!me || me.role !== role)
     return <main className="page"><h1>Sem permissão</h1><p className="muted">Entre como {role === 'trainer' ? 'personal' : 'aluno'} para ver esta tela.</p><Link className="btn" href="/">Ir para a entrada</Link></main>;
+  const tabs = role === 'student' && !focus;
   return (
-    <main className="page">
+    <main className={tabs ? 'page has-tabs' : 'page'}>
       <header className="top">
         <div>
           {back && <Link className="muted back" href={back}>← Voltar</Link>}
@@ -26,6 +54,7 @@ export function Page({ role, title, back, children }: { role: Role; title: strin
         </div>
         <button className="btn ghost" onClick={() => { void backend.signOut().then(() => router.push('/')); }}><LogOut size={18} aria-hidden /> Sair</button>
       </header>
+      {tabs && <StudentNav />}
       {children(state.db, me)}
     </main>
   );
@@ -33,3 +62,6 @@ export function Page({ role, title, back, children }: { role: Role; title: strin
 /** Executa uma acao e mostra o erro, se houver. */
 export const run = (action: () => Promise<unknown>) => { action().catch((e: Error) => alert(e.message)); };
 export const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+/** Aceita data simples (aaaa-mm-dd) ou com hora, sempre no fuso do aparelho. */
+export const shortDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` : iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+export const fmt = (n: number, digits = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: digits });

@@ -26,7 +26,9 @@ O envio de e-mail padrão do Supabase é muito limitado; configurar SMTP própri
 - [ ] Envio do convite por e-mail
 - [ ] Termos e política de privacidade
 
+Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo).
+
 ## Limites conhecidos
 
-- A tela carrega tudo o que o usuário pode ver de uma vez (até 200 treinos); paginar antes de crescer.
+- A tela carrega tudo o que o usuário pode ver de uma vez (até 200 treinos e 500 medidas); paginar antes de crescer.
 - Um papel e uma organização por conta na interface.

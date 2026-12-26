@@ -32,7 +32,7 @@ export default function Convite() {
         }}>
           <label className="row" style={{ alignItems: 'start', flexWrap: 'nowrap' }}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            <span className="muted">Tenho 18 anos ou mais e aceito que meu personal veja os treinos que eu registrar.</span>
+            <span className="muted">Tenho 18 anos ou mais e aceito que meu personal veja os treinos, o peso e as medidas que eu registrar.</span>
           </label>
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn">Aceitar convite</button>

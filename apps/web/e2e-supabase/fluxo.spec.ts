@@ -79,9 +79,38 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await student.getByRole('link', { name: 'Concluir' }).click();
   await saved;
 
+  // favorito e medidas gravam e voltam do banco
+  const tab = (name: string) => student.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name }).click();
+  await tab('Exercícios');
+  await expect(student.getByText('64 exercícios')).toBeVisible();
+  const star = student.getByRole('button', { name: 'Favoritar Supino reto', exact: true });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await student.reload();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await tab('Corpo');
+  for (const weight of ['71', '70,5']) { // o segundo substitui o do mesmo dia
+    await student.getByLabel('Peso (kg)', { exact: true }).fill(weight);
+    await student.getByRole('button', { name: 'Salvar registro' }).click();
+    await expect(student.locator('.stats')).toContainText(`${weight} kg`);
+  }
+  await student.getByText('Medidas em cm').click();
+  await student.getByLabel('Cintura').fill('80,5');
+  await student.getByRole('button', { name: 'Salvar registro' }).click();
+  await expect(student.getByRole('cell', { name: '80,5 cm' })).toBeVisible();
+  await student.getByLabel('Altura (cm)').fill('170');
+  await student.getByLabel('Meta de peso').fill('68');
+  await student.getByRole('button', { name: 'Salvar altura e meta' }).click();
+  await expect(student.locator('.stats')).toContainText('24,4');
+  await student.reload();
+  await expect(student.locator('.stats')).toContainText('-2,5 kg');
+
   await coach.getByRole('link', { name: '← Voltar' }).click();
   await expect(coach.getByRole('heading', { name: 'Ficha do aluno' })).toBeVisible();
   await coach.reload();
+  await expect(coach.getByText('Peso 70,5 kg (meta 68 kg) · Cintura 80,5 cm')).toBeVisible();
   await coach.locator('summary').click();
   await expect(coach.getByText('“Tudo certo”')).toBeVisible();
   await coach.getByLabel('Nova anotação').fill('Subir carga');
@@ -90,12 +119,12 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   expect(errors).toEqual([]);
 
   // visitante sem login nao le nada
-  for (const table of ['profiles', 'sessions', 'plans', 'invites', 'exercises'])
+  for (const table of ['profiles', 'sessions', 'plans', 'invites', 'exercises', 'measurements', 'student_profiles', 'exercise_favorites'])
     expect((await client().from(table).select('*')).data ?? [], table).toEqual([]);
   expect((await client().rpc('create_invite', { student_name: 'x', student_email: 'x@x.test' })).error).toBeTruthy();
   // outro personal nao ve os dados deste
   expect((await intruder.rpc('create_org', { org_name: 'Outra', person_name: 'Intruso' })).error).toBeNull();
-  for (const table of ['sessions', 'plans', 'set_logs', 'trainer_notes', 'invites'])
+  for (const table of ['sessions', 'plans', 'set_logs', 'trainer_notes', 'invites', 'measurements', 'student_profiles', 'exercise_favorites'])
     expect((await intruder.from(table).select('*')).data, table).toEqual([]);
   expect((await intruder.from('profiles').select('name')).data).toEqual([{ name: 'Intruso' }]);
   // aluno nao le anotacoes privadas nem altera treino encerrado

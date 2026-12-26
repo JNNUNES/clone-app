@@ -1,5 +1,5 @@
 'use client';
-import type { Db, Plan, SetLog } from './store';
+import type { Body, Db, Measurement, Plan, SetLog } from './store';
 import { demo } from './demo-backend';
 import { remote } from './supabase-backend';
 
@@ -13,6 +13,10 @@ export type Backend = {
   finishSession(sessionId: string): Promise<void>;
   setComment(sessionId: string, comment: string): Promise<void>;
   addNote(studentId: string, body: string): Promise<void>;
+  setFavorite(exerciseId: string, on: boolean): Promise<void>;
+  saveMeasurement(m: Measurement): Promise<void>;
+  deleteMeasurement(id: string): Promise<void>;
+  saveBody(b: Body): Promise<void>;
   signOut(): Promise<void>;
 };
 

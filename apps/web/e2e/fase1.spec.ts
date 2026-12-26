@@ -47,9 +47,53 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.getByLabel('Comentário para o personal').fill('Aparelho ocupado');
   await page.getByRole('link', { name: 'Concluir' }).click();
 
+  // telas do aluno
+  const tab = (name: string) => page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name });
+  await expect(page.getByLabel('treinou')).toHaveCount(1);
+  await tab('Exercícios').click();
+  await expect(page.getByText('64 exercícios')).toBeVisible();
+  await page.getByLabel('Buscar exercício').fill('triceps polia');
+  await expect(page.getByRole('link', { name: /Tríceps na polia com corda/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Favoritar Tríceps na polia com corda' }).click();
+  await page.getByRole('button', { name: 'Limpar' }).click();
+  await page.getByRole('button', { name: 'Só favoritos' }).click();
+  await expect(page.getByText('1 exercício', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Só favoritos' }).click();
+  await page.getByLabel('Músculo').selectOption('Peito');
+  await page.getByRole('link', { name: /^Supino reto Peito · Barra/ }).click();
+  await expect(page.getByText('10 × 20 kg')).toBeVisible();
+  await page.getByRole('button', { name: '1RM' }).click();
+  await expect(page.locator('figcaption')).toContainText('26,7 kg');
+  expect(await noOverflow()).toBe(true);
+  await page.getByRole('link', { name: '← Voltar' }).click();
+  await expect(page.getByLabel('Músculo')).toHaveValue('Peito'); // filtros mantidos
+
+  await tab('Atividades').click();
+  await expect(page.locator('.stats')).toContainText('Volume (kg)200');
+  await expect(page.locator('.bars li')).toHaveText(['Peito1']);
+  await expect(page.getByRole('link', { name: /Treino A/ })).toBeVisible();
+  expect(await noOverflow()).toBe(true);
+
+  await tab('Corpo').click();
+  await page.getByLabel('Peso (kg)', { exact: true }).fill('5');
+  await page.getByRole('button', { name: 'Salvar registro' }).click();
+  await expect(page.getByRole('status')).toContainText('de 20 a 400');
+  await page.getByLabel('Peso (kg)', { exact: true }).fill('70,5');
+  await page.getByText('Medidas em cm').click();
+  await page.getByLabel('Cintura').fill('80');
+  await page.getByRole('button', { name: 'Salvar registro' }).click();
+  await expect(page.getByRole('status')).toContainText('salvo');
+  await page.getByLabel('Altura (cm)').fill('170');
+  await page.getByLabel('Meta de peso').fill('68');
+  await page.getByRole('button', { name: 'Salvar altura e meta' }).click();
+  await expect(page.locator('.stats')).toContainText('-2,5 kg');
+  await expect(page.locator('.stats')).toContainText('24,4');
+  expect(await noOverflow()).toBe(true);
+
   await page.getByRole('button', { name: 'Sair' }).click();
   await page.getByRole('button', { name: 'Entrar como personal' }).click();
   await page.getByRole('link', { name: /Ana Teste/ }).click();
+  await expect(page.getByText('Peso 70,5 kg (meta 68 kg) · Cintura 80 cm')).toBeVisible();
   await page.locator('summary').click();
   await expect(page.getByText('“Aparelho ocupado”')).toBeVisible();
   expect(errors).toEqual([]);

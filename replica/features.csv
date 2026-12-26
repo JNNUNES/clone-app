@@ -7,16 +7,16 @@ Executar treino registrando series repeticoes e carga,aluno,must,yes,yes,demonst
 Cronometro de descanso,aluno,must,yes,yes,sem som
 Trocar exercicio durante o treino,aluno,must,yes,no,
 Treinar sem internet,aluno,must,yes,no,
-Biblioteca de exercicios com instrucoes,aluno,must,yes,partial,"8 exercicios, sem busca nem midia"
-Historico de treinos,aluno,must,yes,yes,demonstracao
+Biblioteca de exercicios com instrucoes,aluno,must,yes,partial,64 exercicios com texto e mapa muscular proprios; sem foto nem video
+Historico de treinos,aluno,must,yes,yes,
 Pular exercicio e voltar depois,aluno,must,no,yes,
 Receber plano publicado pelo personal,aluno,must,no,yes,demonstracao
 Planos prontos por objetivo e nivel,aluno,should,yes,no,
 Sugestao de carga e repeticoes,aluno,should,yes,no,
-Calendario de treinos,aluno,should,yes,no,
-Graficos de carga volume e series,aluno,should,yes,no,
-Peso e medidas corporais,aluno,should,yes,no,
-IMC e gordura corporal,aluno,should,yes,no,
+Calendario de treinos,aluno,should,yes,yes,
+Graficos de carga volume e series,aluno,should,yes,yes,
+Peso e medidas corporais,aluno,should,yes,yes,
+IMC e gordura corporal,aluno,should,yes,yes,gordura informada pelo aluno; sem calculo por dobras
 Treinos em casa,aluno,should,yes,no,
 Recuperacao muscular,aluno,could,yes,no,
 Comparar treinos,aluno,could,yes,no,
@@ -37,18 +37,18 @@ Gerenciar catalogo de exercicios,admin,must,no,no,
 Planos e cobrancas,admin,should,no,no,
 Indicadores da operacao,admin,should,no,no,
 Assinatura premium com periodo de teste,pagamentos,should,yes,no,
-Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),aluno,must,yes,no,
-Buscar e filtrar exercicios por musculo e equipamento,aluno,must,yes,no,
+Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),aluno,must,yes,partial,falta Explorar
+Buscar e filtrar exercicios por musculo e equipamento,aluno,must,yes,yes,
 Ajustar series carga descanso e nota de um exercicio,aluno,must,yes,partial,so o personal no plano; sem nota
 Rotinas com dias de treino por dia da semana,aluno,should,yes,no,
 Treino imediato gerado pelas preferencias,aluno,should,yes,no,
-Mapa do corpo para escolher musculos,aluno,should,yes,no,
+Mapa do corpo para escolher musculos,aluno,should,yes,yes,desenho proprio
 Criar exercicio proprio,aluno,should,yes,no,
-Estatisticas por exercicio (volume 1RM carga repeticoes),aluno,should,yes,no,
-Estatisticas de atividade por periodo,aluno,should,yes,no,
-Meta de peso,aluno,should,yes,no,
+Estatisticas por exercicio (volume 1RM carga repeticoes),aluno,should,yes,yes,
+Estatisticas de atividade por periodo,aluno,should,yes,yes,sem calorias
+Meta de peso,aluno,should,yes,yes,
 Lembretes e notificacoes de treino,aluno,should,yes,no,
-Favoritar exercicios,aluno,could,yes,no,
+Favoritar exercicios,aluno,could,yes,yes,
 Fotos de evolucao corporal,aluno,could,yes,no,
 Resumo mensal,aluno,could,yes,no,
 Exportar estatisticas,aluno,could,yes,no,

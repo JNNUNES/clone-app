@@ -9,6 +9,7 @@ create role anon nologin;
 grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261226000000_init.sql
 \ir ../../supabase/migrations/20261226000001_app.sql
+\ir ../../supabase/migrations/20261226000002_aluno.sql
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
@@ -54,20 +55,28 @@ insert into sessions(id,org_id,student_id,day_id,started_at) values
 insert into set_logs(id,session_id,exercise_id,set_number,reps) values
  (gen_random_uuid(),'50000000-0000-0000-0000-000000000000','20000000-0000-0000-0000-000000000000',1,10);
 insert into measurements(student_id,measured_on,weight_grams) values (auth.uid(),current_date,70000);
+insert into student_profiles(user_id,height_mm,weight_goal_grams) values (auth.uid(),1700,65000);
+insert into exercise_favorites(user_id,exercise_id) values (auth.uid(),'20000000-0000-0000-0000-000000000000');
+select denied($$insert into exercise_favorites(user_id,exercise_id) values ('00000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000000')$$, 'aluno nao favorita por outro');
+select denied($$insert into measurements(student_id,measured_on,weight_grams) values ('00000000-0000-0000-0000-000000000005',current_date,1000)$$, 'aluno nao grava medida de outro');
 select denied($$insert into memberships values ('10000000-0000-0000-0000-000000000000',auth.uid(),'admin')$$, 'aluno nao vira admin');
 
 set test.uid = '00000000-0000-0000-0000-000000000005';
-select ok((select count(*) from plans)+(select count(*) from plan_items)+(select count(*) from sessions)+(select count(*) from set_logs)+(select count(*) from measurements)=0, 'aluno B nao ve nada do aluno A');
+select ok((select count(*) from plans)+(select count(*) from plan_items)+(select count(*) from sessions)+(select count(*) from set_logs)+(select count(*) from measurements)+(select count(*) from student_profiles)+(select count(*) from exercise_favorites)=0, 'aluno B nao ve nada do aluno A');
 select denied($$insert into set_logs(id,session_id,exercise_id,set_number) values (gen_random_uuid(),'50000000-0000-0000-0000-000000000000','20000000-0000-0000-0000-000000000000',2)$$, 'aluno B nao grava na sessao de A');
 select denied($$insert into sessions(id,org_id,student_id,day_id,started_at) values (gen_random_uuid(),'10000000-0000-0000-0000-000000000000',auth.uid(),'40000000-0000-0000-0000-000000000000',now())$$, 'aluno B nao usa o dia de A');
 
 set test.uid = '00000000-0000-0000-0000-000000000004';
-select ok((select count(*) from plans)+(select count(*) from sessions)+(select count(*) from measurements)=0, 'personal B nao ve aluno A');
+select ok((select count(*) from plans)+(select count(*) from sessions)+(select count(*) from measurements)+(select count(*) from student_profiles)=0, 'personal B nao ve aluno A');
 
 set test.uid = '00000000-0000-0000-0000-000000000002';
 select ok((select count(*) from set_logs)=1 and (select count(*) from measurements)=1, 'personal A ve a execucao e medidas');
+update measurements set weight_grams = 1;
+delete from measurements;
+select ok((select weight_grams from measurements)=70000, 'personal nao altera nem apaga medidas');
+select ok((select count(*) from exercises where org_id is null)=65, 'catalogo geral sem duplicar');
 
 set test.uid = '00000000-0000-0000-0000-000000000001';
 select ok((select count(*) from memberships)=5, 'admin ve os usuarios');
-select ok((select count(*) from sessions)+(select count(*) from measurements)=0, 'admin nao ve dados de saude');
+select ok((select count(*) from sessions)+(select count(*) from measurements)+(select count(*) from student_profiles)=0, 'admin nao ve dados de saude');
 reset role;

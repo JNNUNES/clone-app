@@ -6,7 +6,7 @@ import * as s from './store';
 const KEY = 'demo-db', ACTOR = 'demo-actor';
 
 function read(): s.Db {
-  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) as s.Db; } catch {}
+  try { const raw = localStorage.getItem(KEY); if (raw) return { ...s.seed(), ...(JSON.parse(raw) as s.Db), exercises: s.seed().exercises }; } catch {}
   return s.seed();
 }
 export function mutate<T>(fn: (db: s.Db, actor: string) => T): T {
@@ -31,5 +31,9 @@ export const demo: Backend = {
   finishSession: async (id) => mutate((db, me) => s.finishSession(db, me, id)),
   setComment: async (id, text) => mutate((db, me) => s.setComment(db, me, id, text)),
   addNote: async (student, body) => mutate((db, me) => s.addNote(db, me, student, body)),
+  setFavorite: async (id, on) => mutate((db, me) => s.setFavorite(db, me, id, on)),
+  saveMeasurement: async (m) => mutate((db, me) => s.saveMeasurement(db, me, m)),
+  deleteMeasurement: async (id) => mutate((db, me) => s.deleteMeasurement(db, me, id)),
+  saveBody: async (b) => mutate((db, me) => s.saveBody(db, me, b)),
   signOut: async () => setActor(null),
 };

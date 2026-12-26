@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Page } from '@/components/ui';
 import { planFor, savePlan, seed, trains, uid, userById, type Db, type Item, type Plan } from '@/lib/store';
 import { backend } from '@/lib/backend';
+import { MUSCLES } from '@/lib/catalog';
 
 export default function EditorPage() {
   const { id } = useParams<{ id: string }>();
@@ -50,7 +51,7 @@ function Editor({ db, trainer, student }: { db: Db; trainer: string; student: st
                   <b>{db.exercises.find((e) => e.id === item.exerciseId)?.name}</b>
                   <button type="button" className="btn ghost" aria-label="Remover exercício" onClick={() => edit((p) => { p.days[d].items.splice(i, 1); })}><Trash2 size={18} aria-hidden /></button>
                 </legend>
-                <span className="muted hidden md:block">{db.exercises.find((e) => e.id === item.exerciseId)?.muscles}</span>
+                <span className="muted hidden md:block">{db.exercises.find((e) => e.id === item.exerciseId)?.muscles.join(', ')}</span>
                 <label className="field">Séries<input className="input" type="number" min={1} max={20} value={item.sets} onChange={(e) => set({ sets: Number(e.target.value) })} /></label>
                 <label className="field">Repetições<input className="input" value={item.reps} onChange={(e) => set({ reps: e.target.value })} /></label>
                 <label className="field">Carga (kg)<input className="input" type="number" min={0} step={0.5} value={item.loadKg ?? ''} onChange={(e) => set({ loadKg: e.target.value === '' ? null : Number(e.target.value) })} /></label>
@@ -61,7 +62,11 @@ function Editor({ db, trainer, student }: { db: Db; trainer: string; student: st
           <label className="field">Adicionar exercício
             <select className="input" value="" onChange={(e) => { const x = e.target.value; if (x) edit((p) => { p.days[d].items.push({ exerciseId: x, sets: 3, reps: '10', loadKg: null, restSeconds: 90 }); }); }}>
               <option value="">Escolha…</option>
-              {db.exercises.filter((e) => !day.items.some((i) => i.exerciseId === e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+              {MUSCLES.map((m) => (
+                <optgroup key={m} label={m}>
+                  {db.exercises.filter((e) => e.muscles[0] === m && !day.items.some((i) => i.exerciseId === e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                </optgroup>
+              ))}
             </select>
           </label>
         </section>

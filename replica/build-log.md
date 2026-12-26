@@ -14,4 +14,17 @@
 
 Dados de demonstração em `localStorage` (`apps/web/lib/store.ts`); não é segurança real. Componentes sem página isolada: usam as classes de `app/globals.css`.
 
+## 2026-12-26 — telas do aluno
+
+| tela | situação | o que falta |
+| --- | --- | --- |
+| V01 início | parcial | semana atual e último treino feitos; treino imediato e rotinas próprias |
+| V06, V09, V10 exercícios | parcial | mídia própria ou licenciada, criar exercício |
+| V11, V12 atividades e histórico | parcial | exportar, resumo do mês, registro manual |
+| V13 recuperação muscular | não | |
+| V15 corpo | parcial | fotos, dobras cutâneas |
+| V02 a V05, V07, V08 | não | dependem de o aluno poder criar rotinas (muda as permissões) |
+
+Catálogo: `apps/web/lib/catalog.ts` é a fonte; mudou, criar migração (o teste unitário confere). Cálculos em `lib/insights.ts`.
+
 Supabase: o treino guarda uma cópia dos itens do dia (`sessions.items`). Ver `backend.md`.

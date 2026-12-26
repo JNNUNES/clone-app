@@ -10,7 +10,7 @@ import { backend } from '@/lib/backend';
 export default function TreinoPage() {
   const { id } = useParams<{ id: string }>();
   return (
-    <Page role="student" title="Treino" back="/aluno">
+    <Page role="student" title="Treino" back="/aluno" focus>
       {(db, me) => {
         const s = sessionById(db, me.id, id);
         if (!s) return <p className="muted">Treino não encontrado.</p>;

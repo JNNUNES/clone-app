@@ -1,10 +1,10 @@
-// Camada de dados de demonstracao (localStorage). As funcoes recebem quem age e
-// repetem as regras de replica/schema.sql. Trocar pelo Supabase no replica-backend.
-// NAO e seguranca real: tudo fica no navegador.
+// Tipos, consultas e regras. No modo demonstracao os dados ficam no navegador e estas
+// funcoes repetem as regras do banco; NAO e seguranca real (a real esta em supabase/migrations).
+import { CATALOG, type Exercise } from './catalog.ts';
 
+export type { Exercise };
 export type Role = 'trainer' | 'student';
 export type User = { id: string; name: string; email: string; role: Role };
-export type Exercise = { id: string; name: string; muscles: string; instructions: string };
 export type Item = { exerciseId: string; sets: number; reps: string; loadKg: number | null; restSeconds: number };
 export type Day = { id: string; name: string; items: Item[] };
 export type Plan = { id: string; studentId: string; name: string; status: 'draft' | 'published'; days: Day[] };
@@ -13,6 +13,9 @@ export type Session = {
   id: string; studentId: string; dayId: string; dayName: string; items: Item[];
   startedAt: string; finishedAt: string | null; comment: string; logs: SetLog[];
 };
+/** Um registro por dia. Medidas em cm; `date` no formato aaaa-mm-dd. */
+export type Measurement = { id: string; studentId: string; date: string; weightKg: number | null; bodyFatPct: number | null; girthsCm: Record<string, number> };
+export type Body = { userId: string; heightCm: number | null; weightGoalKg: number | null };
 export type Db = {
   users: User[];
   links: { trainerId: string; studentId: string }[];
@@ -22,26 +25,19 @@ export type Db = {
   plans: Plan[];
   sessions: Session[];
   notes: { id: string; trainerId: string; studentId: string; body: string; createdAt: string }[];
+  favorites: { userId: string; exerciseId: string }[];
+  measurements: Measurement[];
+  bodies: Body[];
 };
 
-const ex = (id: string, name: string, muscles: string, instructions: string): Exercise => ({ id, name, muscles, instructions });
-
-export function seed(): Db {
-  return {
-    users: [{ id: 't1', name: 'Personal Demo', email: 'personal@exemplo.test', role: 'trainer' }],
-    links: [], invites: [], consents: [], plans: [], sessions: [], notes: [],
-    exercises: [
-      ex('agachamento', 'Agachamento livre', 'Pernas e glúteos', 'Pés afastados na largura dos ombros, desça com o tronco firme e suba empurrando o chão.'),
-      ex('supino', 'Supino reto', 'Peito e tríceps', 'Ombros apoiados no banco, desça a barra até o peito com controle e empurre.'),
-      ex('remada', 'Remada curvada', 'Costas', 'Tronco inclinado e coluna neutra, puxe o peso em direção ao abdômen.'),
-      ex('desenvolvimento', 'Desenvolvimento de ombros', 'Ombros', 'Empurre os halteres acima da cabeça sem arquear a lombar.'),
-      ex('terra-romeno', 'Levantamento terra romeno', 'Posterior de coxa', 'Joelhos levemente dobrados, leve o quadril para trás mantendo a barra junto ao corpo.'),
-      ex('puxada', 'Puxada na frente', 'Costas e bíceps', 'Puxe a barra até a altura do queixo levando os cotovelos para baixo.'),
-      ex('rosca', 'Rosca direta', 'Bíceps', 'Cotovelos junto ao corpo, suba o peso sem balançar o tronco.'),
-      ex('prancha', 'Prancha', 'Abdômen', 'Apoie antebraços e pés e mantenha o corpo alinhado.'),
-    ],
-  };
-}
+export const emptyDb = (): Db => ({
+  users: [], links: [], invites: [], consents: [], exercises: [], plans: [], sessions: [], notes: [], favorites: [], measurements: [], bodies: [],
+});
+export const seed = (): Db => ({
+  ...emptyDb(),
+  users: [{ id: 't1', name: 'Personal Demo', email: 'personal@exemplo.test', role: 'trainer' }],
+  exercises: structuredClone(CATALOG),
+});
 
 export const uid = () => (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36));
 export class DbError extends Error {}
@@ -68,6 +64,12 @@ export const sessionById = (db: Db, actor: string, id: string) =>
   db.sessions.find((s) => s.id === id && canSee(db, actor, s.studentId));
 export const notesFor = (db: Db, actor: string, studentId: string) =>
   trains(db, actor, studentId) ? db.notes.filter((n) => n.trainerId === actor && n.studentId === studentId) : [];
+export const favoritesOf = (db: Db, actor: string) => new Set(db.favorites.filter((f) => f.userId === actor).map((f) => f.exerciseId));
+/** Da mais recente para a mais antiga. */
+export const measurementsOf = (db: Db, actor: string, studentId: string) =>
+  canSee(db, actor, studentId) ? db.measurements.filter((m) => m.studentId === studentId).sort((a, b) => b.date.localeCompare(a.date)) : [];
+export const bodyOf = (db: Db, actor: string, studentId: string) =>
+  canSee(db, actor, studentId) ? db.bodies.find((b) => b.userId === studentId) : undefined;
 
 // Acoes: alteram o db recebido
 export function invite(db: Db, actor: string, name: string, email: string): string {
@@ -157,3 +159,42 @@ export function addNote(db: Db, actor: string, studentId: string, body: string):
 }
 export const volumeKg = (s: Session) =>
   s.logs.reduce((t, l) => t + (l.status === 'done' ? (l.reps ?? 0) * (l.loadKg ?? 0) : 0), 0);
+
+export const GIRTHS: Record<string, string> = {
+  ombros: 'Ombros', peito: 'Peito', cintura: 'Cintura', quadril: 'Quadril', braco_d: 'Braço direito', braco_e: 'Braço esquerdo',
+  coxa_d: 'Coxa direita', coxa_e: 'Coxa esquerda', panturrilha_d: 'Panturrilha direita', panturrilha_e: 'Panturrilha esquerda',
+};
+/** Dia local no formato aaaa-mm-dd. */
+export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const within = (n: number | null, min: number, max: number) => n === null || (n >= min && n <= max); // NaN falha
+export function checkMeasurement(m: Measurement): void {
+  need(/^\d{4}-\d{2}-\d{2}$/.test(m.date), 'Informe a data.');
+  need(m.date <= dayKey(new Date()), 'A data não pode ser no futuro.');
+  need(m.weightKg !== null || m.bodyFatPct !== null || Object.keys(m.girthsCm).length, 'Preencha pelo menos uma medida.');
+  need(within(m.weightKg, 20, 400), 'Peso: de 20 a 400 kg.');
+  need(within(m.bodyFatPct, 1, 80), 'Gordura: de 1 a 80%.');
+  need(Object.entries(m.girthsCm).every(([k, v]) => k in GIRTHS && within(v, 10, 250)), 'Medidas: de 10 a 250 cm.');
+}
+export function checkBody(b: Body): void {
+  need(within(b.heightCm, 100, 250), 'Altura: de 100 a 250 cm.');
+  need(within(b.weightGoalKg, 20, 400), 'Meta de peso: de 20 a 400 kg.');
+}
+export function setFavorite(db: Db, actor: string, exerciseId: string, on: boolean): void {
+  need(userById(db, actor) && db.exercises.some((e) => e.id === exerciseId), 'Exercício não encontrado.');
+  db.favorites = db.favorites.filter((f) => f.userId !== actor || f.exerciseId !== exerciseId);
+  if (on) db.favorites.push({ userId: actor, exerciseId });
+}
+/** Salvar de novo no mesmo dia substitui o registro. */
+export function saveMeasurement(db: Db, actor: string, m: Measurement): void {
+  need(m.studentId === actor, 'Só o aluno registra as próprias medidas.');
+  checkMeasurement(m);
+  db.measurements = [...db.measurements.filter((x) => x.studentId !== actor || x.date !== m.date), structuredClone(m)];
+}
+export function deleteMeasurement(db: Db, actor: string, id: string): void {
+  db.measurements = db.measurements.filter((m) => m.id !== id || m.studentId !== actor);
+}
+export function saveBody(db: Db, actor: string, b: Body): void {
+  need(b.userId === actor, 'Só o aluno altera estes dados.');
+  checkBody(b);
+  db.bodies = [...db.bodies.filter((x) => x.userId !== actor), { ...b }];
+}

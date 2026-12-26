@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { Page, run, when } from '@/components/ui';
-import { notesFor, planFor, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
+import { fmt, Page, run, shortDate, when } from '@/components/ui';
+import { bodyOf, GIRTHS, measurementsOf, notesFor, planFor, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
 import { backend } from '@/lib/backend';
 
 export default function Ficha() {
@@ -15,6 +15,8 @@ export default function Ficha() {
         if (!trains(db, me.id, id)) return <p className="muted">Aluno não encontrado.</p>;
         const plan = planFor(db, me.id, id);
         const sessions = sessionsOf(db, me.id, id);
+        const measure = measurementsOf(db, me.id, id)[0];
+        const goal = bodyOf(db, me.id, id)?.weightGoalKg;
         const name = (x: string) => db.exercises.find((e) => e.id === x)?.name ?? x;
         return (
           <>
@@ -24,6 +26,16 @@ export default function Ficha() {
                 <Link className="btn" href={`/personal/alunos/${id}/plano`}>{plan ? 'Editar plano' : 'Montar plano'}</Link>
               </div>
             </div>
+            {measure && (
+              <div className="card">
+                <h2>Medidas de {shortDate(measure.date)}</h2>
+                <p>{[
+                  measure.weightKg !== null && `Peso ${fmt(measure.weightKg)} kg${goal ? ` (meta ${fmt(goal)} kg)` : ''}`,
+                  measure.bodyFatPct !== null && `Gordura ${fmt(measure.bodyFatPct)}%`,
+                  ...Object.entries(measure.girthsCm).map(([k, v]) => `${GIRTHS[k] ?? k} ${fmt(v)} cm`),
+                ].filter(Boolean).join(' · ')}</p>
+              </div>
+            )}
             <h2>Treinos</h2>
             {sessions.length === 0 && <p className="muted">Nenhum treino registrado.</p>}
             {sessions.map((s) => (
