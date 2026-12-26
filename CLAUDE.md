@@ -10,7 +10,7 @@ Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/feature
 - Feito: reconhecimento (inclui telas vistas em gravações do usuário), arquitetura e design (`replica/design/`; após mudar `tokens.json`, rodar `build.py` e copiar `tokens.css` e `tailwind.css` para `apps/web/app/`).
 - Feito: fase 1 como demonstração web em `apps/web` (dados no navegador). Ver `replica/build-log.md`.
 - Feito: integração com Supabase, testada só no ambiente local (`replica/backend.md`).
-- Feito: telas do aluno Início, Atividades, Exercícios e Corpo. Próximas: Explorar e rotinas próprias (exigem o aluno criar planos), trocar exercício no treino.
+- Feito: telas do aluno Início, Atividades, Explorar, Exercícios, Corpo e rotinas próprias. Próximas: trocar exercício no treino, treino imediato, criar exercício, treinar sem internet.
 - Pendente: projeto Supabase hospedado (o usuário cria), exportar/excluir conta, e-mail de convite, `replica-test`.
 - Decisões a confirmar: fim de `replica/architecture.md`.
 

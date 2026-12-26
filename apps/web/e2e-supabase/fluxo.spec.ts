@@ -79,8 +79,23 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await student.getByRole('link', { name: 'Concluir' }).click();
   await saved;
 
-  // favorito e medidas gravam e voltam do banco
+  // rotina propria: copia plano pronto, edita e treina
   const tab = (name: string) => student.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name }).click();
+  await tab('Explorar');
+  await student.getByRole('link', { name: /Começar do zero/ }).click();
+  await student.getByRole('button', { name: 'Copiar para minhas rotinas' }).click();
+  await student.getByRole('link', { name: 'Editar Começar do zero' }).click();
+  await student.getByLabel('Nome da rotina').fill('Rotina da Ana');
+  await student.getByRole('button', { name: 'Salvar rotina' }).click();
+  await expect(student.getByRole('heading', { name: 'Rotina da Ana' })).toBeVisible();
+  await student.reload();
+  await expect(student.getByRole('heading', { name: 'Força' })).toBeVisible(); // o plano do personal continua
+  await student.locator('.card', { hasText: 'Rotina da Ana' }).getByRole('button', { name: 'Começar' }).first().click();
+  await expect(student.getByText('Minutos')).toBeVisible();
+  await student.getByRole('link', { name: '← Voltar' }).click();
+  await expect(student.getByRole('button', { name: 'Continuar' })).toBeVisible();
+
+  // favorito e medidas gravam e voltam do banco
   await tab('Exercícios');
   await expect(student.getByText('64 exercícios')).toBeVisible();
   const star = student.getByRole('button', { name: 'Favoritar Supino reto', exact: true });
@@ -111,7 +126,8 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await expect(coach.getByRole('heading', { name: 'Ficha do aluno' })).toBeVisible();
   await coach.reload();
   await expect(coach.getByText('Peso 70,5 kg (meta 68 kg) · Cintura 80,5 cm')).toBeVisible();
-  await coach.locator('summary').click();
+  await expect(coach.getByText('Rotina do aluno: Rotina da Ana')).toBeVisible();
+  await coach.locator('summary', { hasText: 'kg de volume' }).click();
   await expect(coach.getByText('“Tudo certo”')).toBeVisible();
   await coach.getByLabel('Nova anotação').fill('Subir carga');
   await coach.getByRole('button', { name: 'Salvar anotação' }).click();
@@ -132,6 +148,26 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   expect((await ana.auth.signInWithPassword({ email: studentMail, password })).error).toBeNull();
   expect((await ana.from('trainer_notes').select('*')).data).toEqual([]);
   const log = (await ana.from('set_logs').select('*').eq('status', 'done').single()).data!;
+  // nem o personal edita a rotina do aluno, nem o aluno o plano do personal
+  const mine = (await ana.from('plans').select('id, name, student_id, created_by')).data!;
+  const own = mine.find((p) => p.created_by === p.student_id)!, given = mine.find((p) => p.created_by !== p.student_id)!;
+  const trainer = client();
+  expect((await trainer.auth.signInWithPassword({ email: coachMail, password })).error).toBeNull();
+  const days = [{ id: crypto.randomUUID(), name: 'x', items: [{ exerciseId: log.exercise_id, sets: 1, reps: '1', loadKg: null, restSeconds: 0 }] }];
+  for (const [who, p] of [[trainer, own], [ana, given]] as const) {
+    expect((await who.rpc('save_plan', { plan: { id: p.id, studentId: p.student_id, name: 'invadido', status: 'published', days } })).error?.message).toContain('não encontrado');
+    await who.from('plans').delete().eq('id', p.id);
+  }
+  expect((await ana.from('plans').select('name')).data!.map((p) => p.name).sort()).toEqual(['Força', 'Rotina da Ana']);
+  // apagar a rotina nao apaga o historico
+  const before = (await ana.from('sessions').select('id')).data!.length;
+  await tab('Treinos');
+  await student.getByRole('link', { name: 'Editar Rotina da Ana' }).click();
+  await student.getByRole('button', { name: 'Apagar rotina' }).click();
+  await expect(student.getByRole('heading', { name: 'Força' })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Rotina da Ana' })).toHaveCount(0);
+  expect((await ana.from('sessions').select('id')).data!.length).toBe(before);
+  expect((await intruder.from('plans').select('id')).data).toEqual([]);
   await ana.from('set_logs').update({ reps: 99 }).eq('id', log.id);
   expect((await ana.from('set_logs').select('reps').eq('id', log.id).single()).data!.reps).toBe(10);
   expect((await ana.rpc('accept_invite', { token, health_consent: true })).error).toBeTruthy();

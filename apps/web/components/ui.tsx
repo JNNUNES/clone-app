@@ -1,15 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChartColumn, ClipboardList, Dumbbell, LogOut, Ruler } from 'lucide-react';
+import { ChartColumn, ClipboardList, Compass, Dumbbell, LogOut, Ruler } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { userById, type Db, type Role, type User } from '@/lib/store';
 import { backend, isDemo } from '@/lib/backend';
 import { useDb } from '@/lib/use-db';
 
+export const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const TABS = [
   { href: '/aluno', label: 'Treinos', Icon: ClipboardList },
   { href: '/aluno/atividades', label: 'Atividades', Icon: ChartColumn },
+  { href: '/aluno/explorar', label: 'Explorar', Icon: Compass },
   { href: '/aluno/exercicios', label: 'Exercícios', Icon: Dumbbell },
   { href: '/aluno/corpo', label: 'Corpo', Icon: Ruler },
 ];
@@ -65,3 +67,6 @@ export const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dat
 /** Aceita data simples (aaaa-mm-dd) ou com hora, sempre no fuso do aparelho. */
 export const shortDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` : iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
 export const fmt = (n: number, digits = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: digits });
+const UNITS = { reps: 'rep', s: 's', min: 'min' };
+/** Ex.: "10 rep × 20 kg", "30 s". */
+export const setText = (n: number | null, unit: keyof typeof UNITS, loadKg: number | null) => `${n ?? '–'} ${UNITS[unit]}${loadKg ? ` × ${fmt(loadKg)} kg` : ''}`;

@@ -26,6 +26,7 @@ export const demo: Backend = {
   load: async () => ({ db: read(), actor: sessionStorage.getItem(ACTOR) }),
   invite: async (name, email) => mutate((db, me) => s.invite(db, me, name, email)),
   savePlan: async (plan) => mutate((db, me) => s.savePlan(db, me, plan)),
+  deleteRoutine: async (id) => mutate((db, me) => s.deleteRoutine(db, me, id)),
   startSession: async (dayId) => mutate((db, me) => s.startSession(db, me, dayId)),
   logSet: async (id, log) => mutate((db, me) => s.logSet(db, me, id, log)),
   finishSession: async (id) => mutate((db, me) => s.finishSession(db, me, id)),

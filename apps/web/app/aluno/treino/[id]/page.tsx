@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Page, run } from '@/components/ui';
-import { pendingSets, sessionById, type Db, type Item, type Session } from '@/lib/store';
+import { pendingSets, repUnit, sessionById, type Db, type Item, type Session } from '@/lib/store';
 import { backend } from '@/lib/backend';
 
 export default function TreinoPage() {
@@ -21,6 +21,7 @@ export default function TreinoPage() {
   );
 }
 
+const COLUMN = { reps: 'Repetições', s: 'Segundos', min: 'Minutos' };
 const done = (s: Session, item: Item) => s.logs.filter((l) => l.exerciseId === item.exerciseId && l.status === 'done').length;
 
 function Treino({ db, s }: { db: Db; s: Session }) {
@@ -60,7 +61,7 @@ function Treino({ db, s }: { db: Db; s: Session }) {
       </nav>
       <section className="card">
         <div><h2>{exercise?.name}</h2><p className="muted">{exercise?.instructions}</p><p className="muted">Meta: {item.sets} × {item.reps}</p></div>
-        <div className="sets muted"><span>Nº</span><span>Carga (kg)</span><span>Repetições</span><span /></div>
+        <div className="sets muted"><span>Nº</span><span>Carga (kg)</span><span>{COLUMN[repUnit(item.reps)]}</span><span /></div>
         {Array.from({ length: item.sets }, (_, k) => (
           <SetRow key={`${item.exerciseId}-${k}`} item={item} s={s} n={k + 1} onDone={(reps, loadKg) => {
             run(() => backend.logSet(s.id, { exerciseId: item.exerciseId, setNumber: k + 1, reps, loadKg, status: 'done' }));
@@ -92,7 +93,7 @@ function SetRow({ item, s, n, onDone }: { item: Item; s: Session; n: number; onD
     <div className="sets">
       <b>{n}</b>
       <input className="input" inputMode="decimal" aria-label={`Carga da série ${n}`} value={load} onChange={(e) => setLoad(e.target.value)} />
-      <input className="input" inputMode="numeric" aria-label={`Repetições da série ${n}`} value={reps} onChange={(e) => setReps(e.target.value)} />
+      <input className="input" inputMode="numeric" aria-label={`${COLUMN[repUnit(item.reps)]} da série ${n}`} value={reps} onChange={(e) => setReps(e.target.value)} />
       <button className={`btn ${log ? 'sec' : ''}`} disabled={!valid} aria-label={`${log ? 'Atualizar' : 'Concluir'} série ${n}`} onClick={() => onDone(r, l)}>
         {log ? <><Check size={16} aria-hidden /> Feita</> : 'Concluir'}
       </button>

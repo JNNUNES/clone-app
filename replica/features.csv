@@ -11,7 +11,7 @@ Biblioteca de exercicios com instrucoes,aluno,must,yes,partial,64 exercicios com
 Historico de treinos,aluno,must,yes,yes,
 Pular exercicio e voltar depois,aluno,must,no,yes,
 Receber plano publicado pelo personal,aluno,must,no,yes,demonstracao
-Planos prontos por objetivo e nivel,aluno,should,yes,no,
+Planos prontos por objetivo e nivel,aluno,should,yes,yes,12 planos proprios
 Sugestao de carga e repeticoes,aluno,should,yes,no,
 Calendario de treinos,aluno,should,yes,yes,
 Graficos de carga volume e series,aluno,should,yes,yes,
@@ -37,10 +37,10 @@ Gerenciar catalogo de exercicios,admin,must,no,no,
 Planos e cobrancas,admin,should,no,no,
 Indicadores da operacao,admin,should,no,no,
 Assinatura premium com periodo de teste,pagamentos,should,yes,no,
-Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),aluno,must,yes,partial,falta Explorar
+Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),aluno,must,yes,yes,
 Buscar e filtrar exercicios por musculo e equipamento,aluno,must,yes,yes,
 Ajustar series carga descanso e nota de um exercicio,aluno,must,yes,partial,so o personal no plano; sem nota
-Rotinas com dias de treino por dia da semana,aluno,should,yes,no,
+Rotinas com dias de treino por dia da semana,aluno,should,yes,yes,personal ve e nao edita
 Treino imediato gerado pelas preferencias,aluno,should,yes,no,
 Mapa do corpo para escolher musculos,aluno,should,yes,yes,desenho proprio
 Criar exercicio proprio,aluno,should,yes,no,

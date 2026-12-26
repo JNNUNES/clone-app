@@ -83,3 +83,9 @@ export const CATALOG: Exercise[] = [
   ex('eliptico', 'Elíptico', 'Aparelho de cardio', ['Cardio'], 'Pés inteiros nos pedais, empurre e puxe as alças em ritmo constante.'),
   ex('remo', 'Remo ergométrico', 'Aparelho de cardio', ['Cardio', 'Costas', 'Quadríceps'], 'Empurre com as pernas, incline o tronco e puxe a alça. Volte na ordem inversa.'),
 ];
+
+/** Meta sugerida ao adicionar: tempo para cardio e pranchas, repeticoes para o resto. */
+export const defaultTarget = (e: Exercise) =>
+  e.equipment === 'Aparelho de cardio' ? { sets: 1, reps: '15 min', restSeconds: 0 }
+  : e.name.startsWith('Prancha') ? { sets: 3, reps: '30 s', restSeconds: 60 }
+  : { sets: 3, reps: '10', restSeconds: 90 };

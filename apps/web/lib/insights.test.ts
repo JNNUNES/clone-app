@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CATALOG, MUSCLES } from './catalog.ts';
 import * as i from './insights.ts';
+import { PROGRAMS, programPlan } from './programs.ts';
 import * as s from './store.ts';
 
 const none: i.Filter = { q: '', muscle: '', equipment: '', onlyFavorites: false };
@@ -67,4 +68,45 @@ test('medidas: uma por dia, so o aluno grava, personal do aluno ve', () => {
   s.saveBody(db, ana, { userId: ana, heightCm: 170, weightGoalKg: 65 });
   assert.equal(s.bodyOf(db, 't1', ana)?.weightGoalKg, 65);
   assert.throws(() => s.saveBody(db, 't1', { userId: ana, heightCm: 1, weightGoalKg: null }));
+});
+
+test('planos prontos: exercicios existem e o plano e valido', () => {
+  assert.equal(new Set(PROGRAMS.map((p) => p.id)).size, PROGRAMS.length);
+  for (const p of PROGRAMS) {
+    const plan = programPlan(p, CATALOG, 'a');
+    assert.deepEqual(plan.days.map((d) => d.items.length), p.days.map((d) => d.items.length), p.id);
+    s.checkPlan(plan);
+    for (const d of plan.days) { assert.ok(d.weekday != null); const m = i.estimateMinutes(d); assert.ok(m >= 8 && m <= 90, `${p.id} ${m}`); }
+  }
+});
+
+test('meta em tempo nao vira repeticao nem volume', () => {
+  assert.deepEqual(['10', '8 a 12', '10 sem falha', '30 s', '30s', '20 seg', '15 min'].map(s.repUnit), ['reps', 'reps', 'reps', 's', 's', 's', 'min']);
+  const x = session(new Date().toISOString(), [['prancha', 40, 5], ['supino', 10, 20]]);
+  x.items = [{ exerciseId: 'prancha', sets: 1, reps: '40 s', loadKg: null, restSeconds: 0 }];
+  assert.equal(s.volumeKg(x), 200);
+  assert.equal(i.activity([x], CATALOG, 7).reps, 10);
+  assert.equal(i.exerciseHistory([x], 'prancha')[0].unit, 's');
+});
+
+test('rotinas: aluno cria varias; personal ve, mas nao edita nem apaga; plano do personal fica separado', () => {
+  const db = s.seed();
+  const ana = s.acceptInvite(db, s.invite(db, 't1', 'Ana', 'ana@x.test'), true);
+  const a = programPlan(PROGRAMS[0], db.exercises, ana), b = programPlan(PROGRAMS[1], db.exercises, ana);
+  s.savePlan(db, ana, a);
+  s.savePlan(db, ana, b);
+  assert.equal(s.planFor(db, ana, ana), undefined);
+  assert.equal(s.routinesOf(db, 't1', ana).length, 2);
+  assert.equal(s.routinesOf(db, 'outro', ana).length, 0);
+  assert.throws(() => s.savePlan(db, 't1', { ...a, name: 'x' }));
+  const plan = { ...programPlan(PROGRAMS[2], db.exercises, ana), own: false };
+  s.savePlan(db, 't1', plan);
+  assert.throws(() => s.savePlan(db, ana, { ...plan, name: 'x' }));
+  s.deleteRoutine(db, 't1', a.id);
+  s.deleteRoutine(db, ana, plan.id);
+  assert.equal(db.plans.length, 3);
+  assert.ok(s.startSession(db, ana, b.days[1].id));
+  s.deleteRoutine(db, ana, b.id);
+  assert.deepEqual(s.routinesOf(db, ana, ana).map((r) => r.id), [a.id]);
+  assert.equal(s.sessionsOf(db, ana, ana).length, 1);
 });

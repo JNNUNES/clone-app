@@ -8,6 +8,7 @@ export type Backend = {
   load(): Promise<Snapshot>;
   invite(name: string, email: string): Promise<string>;
   savePlan(plan: Plan): Promise<void>;
+  deleteRoutine(id: string): Promise<void>;
   startSession(dayId: string): Promise<string>;
   logSet(sessionId: string, log: SetLog): Promise<void>;
   finishSession(sessionId: string): Promise<void>;

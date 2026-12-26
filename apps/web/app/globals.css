@@ -43,6 +43,7 @@
   .week li[aria-current] { background: var(--c-surface-2); }
   .week .did { color: var(--c-accent); }
   .week .gap { height: 16px; }
+  .week .planned { width: 6px; height: 6px; margin: 5px; border-radius: 50%; border: 1px solid currentColor; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-3); }
   .stats > div { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: var(--sp-3); display: grid; align-content: start; }
   .stats b { font-size: var(--fs-lg); white-space: nowrap; }
@@ -62,6 +63,14 @@
   summary { cursor: pointer; }
   table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
   th, td { text-align: left; padding: var(--sp-2) 0; border-bottom: 1px solid var(--c-border); font-variant-numeric: tabular-nums; }
+  .day { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+  .day + .day { border-top: 1px solid var(--c-border); padding-top: var(--sp-3); }
+  .split { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+  .split .body-map { gap: var(--sp-2); }
+  .split .body-map svg { height: 128px; }
+  .split ul { display: grid; gap: var(--sp-2); }
+  .link { color: var(--c-accent); font-weight: 600; font-size: var(--fs-sm); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); color: var(--c-text-muted); }
   .bars { display: grid; gap: var(--sp-2); font-size: var(--fs-sm); }
   .bars li { display: grid; grid-template-columns: 128px 1fr 32px; align-items: center; gap: var(--sp-2); }
   .bars i { height: 10px; min-width: 4px; background: var(--c-accent); border-radius: 0 4px 4px 0; }

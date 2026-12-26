@@ -26,7 +26,7 @@ O envio de e-mail padrão do Supabase é muito limitado; configurar SMTP própri
 - [ ] Envio do convite por e-mail
 - [ ] Termos e política de privacidade
 
-Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo).
+Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo; `20261226000003_rotinas.sql`: rotinas do aluno). Aplicar antes de publicar a versão do app que as usa.
 
 ## Limites conhecidos
 

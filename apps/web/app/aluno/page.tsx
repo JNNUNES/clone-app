@@ -1,52 +1,73 @@
 'use client';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Page, run, when } from '@/components/ui';
-import { trainedDays } from '@/lib/insights';
-import { dayKey, planFor, sessionsOf } from '@/lib/store';
+import { Check } from 'lucide-react';
+import { Page, run, WEEKDAYS, when } from '@/components/ui';
 import { backend } from '@/lib/backend';
+import { estimateMinutes, trainedDays } from '@/lib/insights';
+import { dayKey, planFor, routinesOf, sessionsOf, type Plan, type Session } from '@/lib/store';
 
 export default function Treinos() {
-  const router = useRouter();
   return (
     <Page role="student" title="Meus treinos">
       {(db, me) => {
         const plan = planFor(db, me.id, me.id);
+        const routines = routinesOf(db, me.id, me.id);
         const sessions = sessionsOf(db, me.id, me.id);
         const last = sessions.find((s) => s.finishedAt);
-        const today = new Date();
-        const week = Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() + i));
-        const trained = trainedDays(sessions);
         return (
           <>
-            <ol className="week" aria-label="Esta semana">
-              {week.map((d) => {
-                const did = trained.has(dayKey(d));
-                return (
-                  <li key={d.getDate()} className={did ? 'did' : ''} aria-current={dayKey(d) === dayKey(today) ? 'date' : undefined}>
-                    <span>{d.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3)}</span><b>{d.getDate()}</b>
-                    {did ? <Check size={16} aria-label="treinou" /> : <span className="gap" />}
-                  </li>
-                );
-              })}
-            </ol>
-            {!plan && <p className="card muted">Seu personal ainda não publicou um plano.</p>}
-            {plan?.days.map((day) => {
-              const open = sessions.find((s) => s.dayId === day.id && !s.finishedAt);
-              return (
-                <section key={day.id} className="card">
-                  <div className="between">
-                    <div><h2>{day.name}</h2><p className="muted">{plan.name} · {day.items.length} exercício(s)</p></div>
-                    <button className="btn" onClick={() => run(async () => router.push(`/aluno/treino/${await backend.startSession(day.id)}`))}>{open ? 'Continuar' : 'Começar'}</button>
-                  </div>
-                </section>
-              );
-            })}
+            <Semana sessions={sessions} plans={plan ? [plan, ...routines] : routines} />
+            <h2>Plano do personal</h2>
+            {plan ? <Dias plan={plan} sessions={sessions} /> : <p className="card muted">Seu personal ainda não publicou um plano.</p>}
+            <div className="between"><h2>Minhas rotinas</h2><Link className="link" href="/aluno/explorar">Ver planos prontos</Link></div>
+            {routines.map((r) => <Dias key={r.id} plan={r} sessions={sessions} />)}
+            <Link className="btn sec" href="/aluno/rotinas/nova">Criar rotina</Link>
             {last && <Link className="card" href={`/aluno/treino/${last.id}/resumo`}><span className="muted">Último treino</span><b>{last.dayName} · {when(last.startedAt)}</b></Link>}
           </>
         );
       }}
     </Page>
+  );
+}
+
+function Dias({ plan, sessions }: { plan: Plan; sessions: Session[] }) {
+  const router = useRouter();
+  return (
+    <section className="card">
+      <div className="between"><h3><b>{plan.name}</b></h3>{plan.own && <Link className="link" aria-label={`Editar ${plan.name}`} href={`/aluno/rotinas/${plan.id}`}>Editar</Link>}</div>
+      {plan.days.map((day) => {
+        const open = sessions.some((s) => s.dayId === day.id && !s.finishedAt);
+        const today = day.weekday === new Date().getDay();
+        return (
+          <div key={day.id} className="day">
+            <div>
+              <b>{day.name}</b> {today && <span className="tag ok">Hoje</span>}
+              <p className="muted">{[!today && day.weekday != null && WEEKDAYS[day.weekday], `${day.items.length} ${day.items.length === 1 ? 'exercício' : 'exercícios'}`, `cerca de ${estimateMinutes(day)} min`].filter(Boolean).join(' · ')}</p>
+            </div>
+            <button className={`btn ${open || today ? '' : 'sec'}`} onClick={() => run(async () => router.push(`/aluno/treino/${await backend.startSession(day.id)}`))}>{open ? 'Continuar' : 'Começar'}</button>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function Semana({ sessions, plans }: { sessions: Session[]; plans: Plan[] }) {
+  const today = new Date();
+  const trained = trainedDays(sessions);
+  const planned = new Set(plans.flatMap((p) => p.days.map((d) => d.weekday)));
+  return (
+    <ol className="week" aria-label="Esta semana">
+      {Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() + i)).map((d) => {
+        const did = trained.has(dayKey(d));
+        return (
+          <li key={d.getDate()} className={did ? 'did' : ''} aria-current={dayKey(d) === dayKey(today) ? 'date' : undefined}>
+            <span>{WEEKDAYS[d.getDay()].slice(0, 3)}</span><b>{d.getDate()}</b>
+            {did ? <Check size={16} role="img" aria-label="treinou" /> : planned.has(d.getDay()) ? <span className="planned" role="img" aria-label="treino previsto" /> : <span className="gap" />}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

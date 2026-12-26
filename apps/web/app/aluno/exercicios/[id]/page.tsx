@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { BodyMap, levels } from '@/components/body-map';
 import { Favorite } from '@/components/favorite';
 import { LineChart } from '@/components/line-chart';
-import { fmt, Page, Segmented, shortDate } from '@/components/ui';
+import { Page, Segmented, setText, shortDate } from '@/components/ui';
 import { exerciseHistory, type ExercisePoint } from '@/lib/insights';
 import { favoritesOf, sessionsOf } from '@/lib/store';
 
@@ -40,8 +40,9 @@ function Progresso({ history }: { history: ExercisePoint[] }) {
   const loaded = history.some((p) => p.topLoad > 0);
   const [metric, setMetric] = useState<Metric>(loaded ? 'topLoad' : 'reps');
   if (!history.length) return <p className="card muted">Quando você fizer este exercício em um treino, a evolução aparece aqui.</p>;
-  const [, label, unit] = METRICS[metric];
-  const points = history.map((p) => ({ date: p.date, value: p[metric] })).filter((p) => p.value > 0);
+  const last = history[history.length - 1].unit; // se a meta mudou de repeticoes para tempo, nao mistura
+  const [, label, unit] = metric === 'reps' && last !== 'reps' ? ['', 'Tempo', last] : METRICS[metric];
+  const points = history.filter((p) => metric !== 'reps' || p.unit === last).map((p) => ({ date: p.date, value: p[metric] })).filter((p) => p.value > 0);
   return (
     <>
       <section className="card">
@@ -53,7 +54,7 @@ function Progresso({ history }: { history: ExercisePoint[] }) {
       <section className="card">
         <h2>Histórico</h2>
         {[...history].reverse().slice(0, 20).map((p) => (
-          <p key={p.sessionId}><span className="muted">{shortDate(p.date)}</span><br />{p.sets.map((s) => (s.loadKg ? `${s.reps} × ${fmt(s.loadKg)} kg` : `${s.reps} reps`)).join(' · ')}</p>
+          <p key={p.sessionId}><span className="muted">{shortDate(p.date)}</span><br />{p.sets.map((s) => setText(s.reps, p.unit, s.loadKg)).join(' · ')}</p>
         ))}
       </section>
     </>

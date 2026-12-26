@@ -3,7 +3,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Backend } from './backend';
 import { notify } from './changes';
-import { checkBody, checkMeasurement, DbError, emptyDb, type Db, type Item, type Role } from './store';
+import { checkBody, checkMeasurement, checkPlan, DbError, emptyDb, type Db, type Item, type Role } from './store';
 
 let client: SupabaseClient | null = null;
 export const supabase = () =>
@@ -35,7 +35,7 @@ async function load() {
     q.from('trainer_students').select('trainer_id, student_id').eq('status', 'active'),
     q.from('invites').select('trainer_id, name, email').is('accepted_at', null).gt('expires_at', new Date().toISOString()),
     q.from('exercises').select('id, name, muscles, equipment, instructions').order('name'),
-    q.from('plans').select('id, student_id, name, status, plan_days(id, name, position, plan_items(exercise_id, position, sets, reps, load_grams, rest_seconds))')
+    q.from('plans').select('id, student_id, created_by, name, status, plan_days(id, name, position, weekday, plan_items(exercise_id, position, sets, reps, load_grams, rest_seconds))')
       .not('student_id', 'is', null).neq('status', 'archived').order('updated_at', { ascending: false }),
     q.from('sessions').select('id, student_id, day_id, day_name, items, started_at, finished_at, comment, set_logs(exercise_id, set_number, reps, load_grams, status)')
       .order('started_at', { ascending: false }).limit(200),
@@ -58,9 +58,9 @@ async function load() {
     invites: invites.map((i) => ({ token: '', trainerId: i.trainer_id, name: i.name, email: i.email, acceptedAt: null })),
     exercises: exercises.map((e) => ({ id: e.id, name: e.name, muscles: e.muscles, equipment: e.equipment, instructions: e.instructions })),
     plans: plans.map((p) => ({
-      id: p.id, studentId: p.student_id, name: p.name, status: p.status,
+      id: p.id, studentId: p.student_id, name: p.name, status: p.status, own: p.created_by === p.student_id,
       days: [...p.plan_days].sort(byPosition).map((d: any) => ({
-        id: d.id, name: d.name,
+        id: d.id, name: d.name, weekday: d.weekday,
         items: [...d.plan_items].sort(byPosition).map((i: any): Item => ({ exerciseId: i.exercise_id, sets: i.sets, reps: i.reps, loadKg: kg(i.load_grams), restSeconds: i.rest_seconds ?? 0 })),
       })),
     })),
@@ -85,7 +85,8 @@ async function load() {
 export const remote: Backend = {
   load,
   invite: (name, email) => rpc<string>('create_invite', { student_name: name, student_email: email }),
-  savePlan: (plan) => rpc('save_plan', { plan }),
+  async savePlan(plan) { checkPlan(plan); await rpc('save_plan', { plan }); },
+  async deleteRoutine(id) { ok(await supabase().from('plans').delete().eq('id', id)); notify(); },
   startSession: (day) => rpc<string>('start_session', { day }),
   async logSet(sessionId, log) {
     ok(await supabase().from('set_logs').upsert({

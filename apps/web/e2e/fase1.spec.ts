@@ -61,12 +61,46 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.getByRole('button', { name: 'Só favoritos' }).click();
   await page.getByLabel('Músculo').selectOption('Peito');
   await page.getByRole('link', { name: /^Supino reto Peito · Barra/ }).click();
-  await expect(page.getByText('10 × 20 kg')).toBeVisible();
+  await expect(page.getByText('10 rep × 20 kg')).toBeVisible();
   await page.getByRole('button', { name: '1RM' }).click();
   await expect(page.locator('figcaption')).toContainText('26,7 kg');
   expect(await noOverflow()).toBe(true);
   await page.getByRole('link', { name: '← Voltar' }).click();
   await expect(page.getByLabel('Músculo')).toHaveValue('Peito'); // filtros mantidos
+
+  // copiar um plano pronto, ajustar, treinar por tempo e criar do zero
+  await tab('Explorar').click();
+  await expect(page.getByText('12 planos')).toBeVisible();
+  await page.getByLabel('Local').selectOption('Casa');
+  await page.getByLabel('Nível').selectOption('Iniciante');
+  await page.getByRole('link', { name: /Casa sem aparelhos/ }).click();
+  await expect(page.getByText('cerca de').first()).toBeVisible();
+  expect(await noOverflow()).toBe(true);
+  await page.getByRole('button', { name: 'Copiar para minhas rotinas' }).click();
+  await page.getByRole('link', { name: 'Editar Casa sem aparelhos' }).click();
+  await page.getByLabel('Nome da rotina').fill('Minha casa');
+  await page.getByRole('button', { name: 'Remover dia' }).last().click();
+  await page.getByLabel('Dia da semana').first().selectOption({ index: new Date().getDay() + 1 });
+  await page.getByRole('button', { name: 'Mover para cima' }).nth(2).click();
+  expect(await noOverflow()).toBe(true);
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+  await expect(page.getByRole('heading', { name: 'Minha casa' })).toBeVisible();
+  await expect(page.getByText('Hoje', { exact: true })).toBeVisible();
+  await page.locator('.day', { hasText: 'Hoje' }).getByRole('button', { name: 'Começar' }).click();
+  await page.getByRole('button', { name: 'Prancha' }).click();
+  await expect(page.getByText('Segundos')).toBeVisible();
+  await page.getByRole('link', { name: '← Voltar' }).click();
+  await page.getByRole('link', { name: 'Criar rotina' }).click();
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+  await expect(page.getByRole('status')).toContainText('Dê um nome');
+  await page.getByLabel('Nome da rotina').fill('Rápida');
+  await page.getByLabel('Adicionar exercício').selectOption('esteira');
+  await expect(page.getByLabel('Repetições ou tempo')).toHaveValue('15 min');
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+  await page.getByRole('link', { name: 'Editar Rápida' }).click();
+  await page.getByRole('button', { name: 'Apagar rotina' }).click();
+  await expect(page.getByRole('heading', { name: 'Minha casa' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rápida' })).toHaveCount(0);
 
   await tab('Atividades').click();
   await expect(page.locator('.stats')).toContainText('Volume (kg)200');
@@ -94,7 +128,8 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.getByRole('button', { name: 'Entrar como personal' }).click();
   await page.getByRole('link', { name: /Ana Teste/ }).click();
   await expect(page.getByText('Peso 70,5 kg (meta 68 kg) · Cintura 80 cm')).toBeVisible();
-  await page.locator('summary').click();
+  await expect(page.getByText('Rotina do aluno: Minha casa')).toBeVisible();
+  await page.locator('summary', { hasText: 'kg de volume' }).click();
   await expect(page.getByText('“Aparelho ocupado”')).toBeVisible();
   expect(errors).toEqual([]);
 });

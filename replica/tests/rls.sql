@@ -10,6 +10,7 @@ grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261226000000_init.sql
 \ir ../../supabase/migrations/20261226000001_app.sql
 \ir ../../supabase/migrations/20261226000002_aluno.sql
+\ir ../../supabase/migrations/20261226000003_rotinas.sql
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
@@ -61,6 +62,16 @@ select denied($$insert into exercise_favorites(user_id,exercise_id) values ('000
 select denied($$insert into measurements(student_id,measured_on,weight_grams) values ('00000000-0000-0000-0000-000000000005',current_date,1000)$$, 'aluno nao grava medida de outro');
 select denied($$insert into memberships values ('10000000-0000-0000-0000-000000000000',auth.uid(),'admin')$$, 'aluno nao vira admin');
 
+-- rotina propria do aluno A
+insert into plans(id,org_id,student_id,created_by,name,status) values
+ ('60000000-0000-0000-0000-000000000000','10000000-0000-0000-0000-000000000000',auth.uid(),auth.uid(),'Minha','published');
+insert into plan_days(id,plan_id,position,name,weekday) values ('70000000-0000-0000-0000-000000000000','60000000-0000-0000-0000-000000000000',1,'Dia',1);
+select denied($$insert into plan_days(plan_id,position,name) values ('30000000-0000-0000-0000-000000000000',9,'x')$$, 'aluno nao mexe nos dias do plano do personal');
+select denied($$insert into plans(org_id,student_id,created_by,name) values ('10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000005',auth.uid(),'x')$$, 'aluno nao cria rotina para outro');
+select denied($$insert into plans(org_id,student_id,created_by,name) values ('10000000-0000-0000-0000-000000000000',null,auth.uid(),'x')$$, 'aluno nao cria modelo');
+delete from plans where name='A';
+select ok((select count(*) from plans)=2, 'aluno tem a rotina e nao apaga o plano do personal');
+
 set test.uid = '00000000-0000-0000-0000-000000000005';
 select ok((select count(*) from plans)+(select count(*) from plan_items)+(select count(*) from sessions)+(select count(*) from set_logs)+(select count(*) from measurements)+(select count(*) from student_profiles)+(select count(*) from exercise_favorites)=0, 'aluno B nao ve nada do aluno A');
 select denied($$insert into set_logs(id,session_id,exercise_id,set_number) values (gen_random_uuid(),'50000000-0000-0000-0000-000000000000','20000000-0000-0000-0000-000000000000',2)$$, 'aluno B nao grava na sessao de A');
@@ -74,6 +85,11 @@ select ok((select count(*) from set_logs)=1 and (select count(*) from measuremen
 update measurements set weight_grams = 1;
 delete from measurements;
 select ok((select weight_grams from measurements)=70000, 'personal nao altera nem apaga medidas');
+select ok((select count(*) from plans)=2, 'personal A ve a rotina do aluno');
+update plans set name='hack' where created_by=student_id;
+delete from plans where created_by=student_id;
+select ok((select count(*) from plans where name='Minha')=1, 'personal nao altera nem apaga a rotina do aluno');
+select denied($$insert into plan_days(plan_id,position,name) values ('60000000-0000-0000-0000-000000000000',2,'x')$$, 'personal nao mexe nos dias da rotina');
 select ok((select count(*) from exercises where org_id is null)=65, 'catalogo geral sem duplicar');
 
 set test.uid = '00000000-0000-0000-0000-000000000001';

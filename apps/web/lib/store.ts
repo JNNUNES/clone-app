@@ -6,8 +6,10 @@ export type { Exercise };
 export type Role = 'trainer' | 'student';
 export type User = { id: string; name: string; email: string; role: Role };
 export type Item = { exerciseId: string; sets: number; reps: string; loadKg: number | null; restSeconds: number };
-export type Day = { id: string; name: string; items: Item[] };
-export type Plan = { id: string; studentId: string; name: string; status: 'draft' | 'published'; days: Day[] };
+/** `weekday`: 0 = domingo. */
+export type Day = { id: string; name: string; weekday?: number | null; items: Item[] };
+/** `own`: rotina criada pelo aluno; o personal ve, mas nao edita. */
+export type Plan = { id: string; studentId: string; name: string; status: 'draft' | 'published'; own?: boolean; days: Day[] };
 export type SetLog = { exerciseId: string; setNumber: number; reps: number | null; loadKg: number | null; status: 'done' | 'skipped' };
 export type Session = {
   id: string; studentId: string; dayId: string; dayName: string; items: Item[];
@@ -53,9 +55,11 @@ export const studentsOf = (db: Db, trainerId: string) => db.users.filter((u) => 
 export const pendingInvites = (db: Db, trainerId: string) => db.invites.filter((i) => i.trainerId === trainerId && !i.acceptedAt);
 export function planFor(db: Db, actor: string, studentId: string): Plan | undefined {
   if (!canSee(db, actor, studentId)) return undefined;
-  const plan = db.plans.find((p) => p.studentId === studentId);
+  const plan = db.plans.find((p) => p.studentId === studentId && !p.own);
   return plan && actor === studentId && plan.status !== 'published' ? undefined : plan;
 }
+export const routinesOf = (db: Db, actor: string, studentId: string) =>
+  canSee(db, actor, studentId) ? db.plans.filter((p) => p.studentId === studentId && p.own) : [];
 export const sessionsOf = (db: Db, actor: string, studentId: string) =>
   canSee(db, actor, studentId)
     ? db.sessions.filter((s) => s.studentId === studentId).sort((a, b) => b.startedAt.localeCompare(a.startedAt))
@@ -94,8 +98,7 @@ export function acceptInvite(db: Db, token: string, healthConsent: boolean): str
   inv!.acceptedAt = now;
   return id;
 }
-export function savePlan(db: Db, actor: string, plan: Plan): void {
-  need(trains(db, actor, plan.studentId), 'Este aluno não é seu.');
+export function checkPlan(plan: Plan): void {
   need(plan.name.trim(), 'Dê um nome ao plano.');
   if (plan.status === 'published') need(plan.days.length && plan.days.every((d) => d.items.length), 'Cada dia precisa de pelo menos um exercício.');
   for (const day of plan.days) {
@@ -108,13 +111,22 @@ export function savePlan(db: Db, actor: string, plan: Plan): void {
       need(i.restSeconds >= 0, 'O descanso não pode ser negativo.');
     }
   }
-  const at = db.plans.findIndex((p) => p.studentId === plan.studentId);
-  const copy = structuredClone(plan);
+}
+/** Aluno salva as proprias rotinas (varias); personal salva o plano do aluno (um). */
+export function savePlan(db: Db, actor: string, plan: Plan): void {
+  const own = actor === plan.studentId;
+  need(own ? userById(db, actor)?.role === 'student' : trains(db, actor, plan.studentId), 'Este aluno não é seu.');
+  const copy: Plan = { ...structuredClone(plan), own, status: own ? 'published' : plan.status };
+  checkPlan(copy);
+  need(!db.plans.some((p) => p.id === plan.id && (!!p.own !== own || p.studentId !== plan.studentId)), 'Plano não encontrado.');
+  const at = db.plans.findIndex((p) => (own ? p.id === plan.id : p.studentId === plan.studentId && !p.own));
   if (at < 0) db.plans.push(copy); else db.plans[at] = copy;
 }
+export function deleteRoutine(db: Db, actor: string, id: string): void {
+  db.plans = db.plans.filter((p) => p.id !== id || !p.own || p.studentId !== actor);
+}
 export function startSession(db: Db, actor: string, dayId: string): string {
-  const plan = db.plans.find((p) => p.studentId === actor && p.status === 'published');
-  const day = plan?.days.find((d) => d.id === dayId);
+  const day = db.plans.filter((p) => p.studentId === actor && p.status === 'published').flatMap((p) => p.days).find((d) => d.id === dayId);
   need(day, 'Treino indisponível.');
   const open = db.sessions.find((s) => s.studentId === actor && s.dayId === dayId && !s.finishedAt);
   if (open) return open.id;
@@ -157,8 +169,11 @@ export function addNote(db: Db, actor: string, studentId: string, body: string):
   need(body.trim(), 'Escreva a anotação.');
   db.notes.push({ id: uid(), trainerId: actor, studentId, body: body.trim(), createdAt: new Date().toISOString() });
 }
+/** A meta pode ser tempo ("30 s", "15 min") em vez de repeticoes; o numero anotado segue a mesma unidade. */
+export const repUnit = (reps?: string): 'reps' | 's' | 'min' => (/\d\s*min/i.test(reps ?? '') ? 'min' : /\d\s*s(eg)?\b/i.test(reps ?? '') ? 's' : 'reps');
+export const logUnit = (s: Session, exerciseId: string) => repUnit(s.items.find((i) => i.exerciseId === exerciseId)?.reps);
 export const volumeKg = (s: Session) =>
-  s.logs.reduce((t, l) => t + (l.status === 'done' ? (l.reps ?? 0) * (l.loadKg ?? 0) : 0), 0);
+  s.logs.reduce((t, l) => t + (l.status === 'done' && logUnit(s, l.exerciseId) === 'reps' ? (l.reps ?? 0) * (l.loadKg ?? 0) : 0), 0);
 
 export const GIRTHS: Record<string, string> = {
   ombros: 'Ombros', peito: 'Peito', cintura: 'Cintura', quadril: 'Quadril', braco_d: 'Braço direito', braco_e: 'Braço esquerdo',

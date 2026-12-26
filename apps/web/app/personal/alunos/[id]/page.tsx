@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { fmt, Page, run, shortDate, when } from '@/components/ui';
-import { bodyOf, GIRTHS, measurementsOf, notesFor, planFor, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
+import { fmt, Page, run, setText, shortDate, when } from '@/components/ui';
+import { bodyOf, GIRTHS, logUnit, measurementsOf, notesFor, planFor, routinesOf, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
 import { backend } from '@/lib/backend';
 
 export default function Ficha() {
@@ -36,13 +36,19 @@ export default function Ficha() {
                 ].filter(Boolean).join(' · ')}</p>
               </div>
             )}
+            {routinesOf(db, me.id, id).map((r) => (
+              <details key={r.id} className="card">
+                <summary>Rotina do aluno: {r.name}</summary>
+                {r.days.map((d) => <p key={d.id}><b>{d.name}</b><br /><span className="muted">{d.items.map((i) => `${name(i.exerciseId)} ${i.sets} × ${i.reps}`).join(' · ')}</span></p>)}
+              </details>
+            ))}
             <h2>Treinos</h2>
             {sessions.length === 0 && <p className="muted">Nenhum treino registrado.</p>}
             {sessions.map((s) => (
               <details key={s.id} className="card">
                 <summary>{s.dayName} · {when(s.startedAt)} · {s.finishedAt ? `${volumeKg(s)} kg de volume` : 'em andamento'}</summary>
                 <ul className="muted">
-                  {s.logs.map((l) => <li key={l.exerciseId + l.setNumber}>{name(l.exerciseId)}, série {l.setNumber}: {l.status === 'done' ? `${l.reps ?? '–'} rep × ${l.loadKg ?? '–'} kg` : 'pulada'}</li>)}
+                  {s.logs.map((l) => <li key={l.exerciseId + l.setNumber}>{name(l.exerciseId)}, série {l.setNumber}: {l.status === 'done' ? setText(l.reps, logUnit(s, l.exerciseId), l.loadKg) : 'pulada'}</li>)}
                 </ul>
                 {s.comment && <p>“{s.comment}”</p>}
               </details>
