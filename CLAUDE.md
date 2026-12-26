@@ -6,7 +6,8 @@ Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/feature
 
 ## Estado (2026-12-26)
 - Feito: reconhecimento, arquitetura e design (`replica/design/`; cores neutras até `replica-brand`; rodar `build.py` após mudar `tokens.json`).
-- Pendente: construção da fase 1 (`replica-build`), começando pelos componentes.
+- Feito: fase 1 como demonstração web em `apps/web` (dados no navegador). Ver `replica/build-log.md`.
+- Pendente: backend real (`replica-backend`, Supabase) e depois testes (`replica-test`).
 - Decisões a confirmar: fim de `replica/architecture.md`.
 
 ## Regras

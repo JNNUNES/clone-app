@@ -1,0 +1,49 @@
+'use client';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
+import { Page, when } from '@/components/ui';
+import { addNote, notesFor, planFor, sessionsOf, trains, userById, volumeKg } from '@/lib/store';
+import { mutate } from '@/lib/use-db';
+
+export default function Ficha() {
+  const { id } = useParams<{ id: string }>();
+  const [note, setNote] = useState('');
+  return (
+    <Page role="trainer" title="Ficha do aluno" back="/personal/alunos">
+      {(db, me) => {
+        if (!trains(db, me.id, id)) return <p className="muted">Aluno não encontrado.</p>;
+        const plan = planFor(db, me.id, id);
+        const sessions = sessionsOf(db, me.id, id);
+        const name = (x: string) => db.exercises.find((e) => e.id === x)?.name ?? x;
+        return (
+          <>
+            <div className="card">
+              <div className="between">
+                <div><h2>{userById(db, id)?.name}</h2><p className="muted">{plan ? `${plan.name} · ${plan.status === 'published' ? 'publicado' : 'rascunho'}` : 'Sem plano'}</p></div>
+                <Link className="btn" href={`/personal/alunos/${id}/plano`}>{plan ? 'Editar plano' : 'Montar plano'}</Link>
+              </div>
+            </div>
+            <h2>Treinos</h2>
+            {sessions.length === 0 && <p className="muted">Nenhum treino registrado.</p>}
+            {sessions.map((s) => (
+              <details key={s.id} className="card">
+                <summary>{s.dayName} · {when(s.startedAt)} · {s.finishedAt ? `${volumeKg(s)} kg de volume` : 'em andamento'}</summary>
+                <ul className="muted">
+                  {s.logs.map((l) => <li key={l.exerciseId + l.setNumber}>{name(l.exerciseId)}, série {l.setNumber}: {l.status === 'done' ? `${l.reps ?? '–'} rep × ${l.loadKg ?? '–'} kg` : 'pulada'}</li>)}
+                </ul>
+                {s.comment && <p>“{s.comment}”</p>}
+              </details>
+            ))}
+            <form className="card" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; mutate((d) => addNote(d, me.id, id, note)); setNote(''); }}>
+              <h2>Anotações privadas</h2>
+              {notesFor(db, me.id, id).map((n) => <p key={n.id}><span className="muted">{when(n.createdAt)}</span><br />{n.body}</p>)}
+              <label className="field">Nova anotação<textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              <button className="btn sec">Salvar anotação</button>
+            </form>
+          </>
+        );
+      }}
+    </Page>
+  );
+}

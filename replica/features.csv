@@ -3,14 +3,14 @@ Criar conta e entrar com e-mail ou rede social,conta,must,yes,no,
 Excluir conta e dados,conta,must,yes,no,
 Questionario inicial de objetivo e nivel,aluno,must,yes,no,
 Montar treino proprio,aluno,must,yes,no,
-Executar treino registrando series repeticoes e carga,aluno,must,yes,no,
-Cronometro de descanso,aluno,must,yes,no,
+Executar treino registrando series repeticoes e carga,aluno,must,yes,yes,demonstracao
+Cronometro de descanso,aluno,must,yes,yes,sem som
 Trocar exercicio durante o treino,aluno,must,yes,no,
 Treinar sem internet,aluno,must,yes,no,
-Biblioteca de exercicios com instrucoes,aluno,must,yes,no,
-Historico de treinos,aluno,must,yes,no,
-Pular exercicio e voltar depois,aluno,must,no,no,
-Receber plano publicado pelo personal,aluno,must,no,no,
+Biblioteca de exercicios com instrucoes,aluno,must,yes,partial,"8 exercicios, sem busca nem midia"
+Historico de treinos,aluno,must,yes,yes,demonstracao
+Pular exercicio e voltar depois,aluno,must,no,yes,
+Receber plano publicado pelo personal,aluno,must,no,yes,demonstracao
 Planos prontos por objetivo e nivel,aluno,should,yes,no,
 Sugestao de carga e repeticoes,aluno,should,yes,no,
 Calendario de treinos,aluno,should,yes,no,
@@ -24,13 +24,13 @@ Retrospectiva anual,aluno,could,yes,no,
 Apple Watch,aluno,could,yes,no,
 Apple Health e Google Fit,aluno,could,yes,no,
 Idiomas alem do portugues,aluno,could,yes,no,
-Convidar e gerenciar alunos,personal,must,no,no,
-Criar e publicar plano para aluno,personal,must,no,no,
+Convidar e gerenciar alunos,personal,must,no,partial,sem e-mail nem encerrar vinculo
+Criar e publicar plano para aluno,personal,must,no,yes,um plano por aluno
 Modelos de treino reutilizaveis,personal,must,no,no,
-Ver execucao e adesao do aluno,personal,must,no,no,
-Ficha do aluno com historico e anotacoes,personal,must,no,no,
+Ver execucao e adesao do aluno,personal,must,no,partial,sem indicadores
+Ficha do aluno com historico e anotacoes,personal,must,no,yes,
 Alertas de aluno parado ou plano vencendo,personal,should,no,no,
-Comentarios entre personal e aluno,personal,should,no,no,
+Comentarios entre personal e aluno,personal,should,no,partial,so o aluno comenta
 Papeis e permissoes,admin,must,no,no,
 Gerenciar personais e alunos,admin,must,no,no,
 Gerenciar catalogo de exercicios,admin,must,no,no,

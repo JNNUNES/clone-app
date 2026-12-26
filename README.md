@@ -23,3 +23,15 @@ Cada etapa grava seus arquivos na pasta `replica/`.
 ## Origem
 
 Skills de [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) (commit 77c9436), licença MIT em `.claude/skills/replica-recon/LICENSE`.
+
+## Rodar a demonstração (fase 1)
+
+Precisa de Node 22.18 ou mais novo.
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+Abra http://localhost:3000. Testes: `npm test` e, após `npm run build`, `npm run e2e`.

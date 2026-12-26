@@ -134,6 +134,7 @@ create table sessions (
   org_id uuid not null references organizations(id) on delete cascade,
   student_id uuid not null references profiles(id) on delete cascade,
   day_id uuid references plan_days(id) on delete set null,
+  day_name text not null default '', -- mantem o historico se o dia for removido
   started_at timestamptz not null,
   finished_at timestamptz,
   comment text,

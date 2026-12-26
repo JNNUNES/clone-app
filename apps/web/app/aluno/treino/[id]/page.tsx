@@ -1,0 +1,102 @@
+'use client';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
+import { Page } from '@/components/ui';
+import { finishSession, logSet, pendingSets, sessionById, type Db, type Item, type Session } from '@/lib/store';
+import { mutate } from '@/lib/use-db';
+
+export default function TreinoPage() {
+  const { id } = useParams<{ id: string }>();
+  return (
+    <Page role="student" title="Treino" back="/aluno">
+      {(db, me) => {
+        const s = sessionById(db, me.id, id);
+        if (!s) return <p className="muted">Treino não encontrado.</p>;
+        if (s.finishedAt) return <Link className="btn" href={`/aluno/treino/${id}/resumo`}>Treino encerrado. Ver resumo</Link>;
+        return <Treino db={db} me={me.id} s={s} />;
+      }}
+    </Page>
+  );
+}
+
+const done = (s: Session, item: Item) => s.logs.filter((l) => l.exerciseId === item.exerciseId && l.status === 'done').length;
+
+function Treino({ db, me, s }: { db: Db; me: string; s: Session }) {
+  const router = useRouter();
+  const [current, setCurrent] = useState(() => Math.max(0, s.items.findIndex((i) => done(s, i) < i.sets)));
+  const [restEnd, setRestEnd] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const [skipped, setSkipped] = useState<string[]>([]);
+  useEffect(() => { if (!restEnd) return; const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, [restEnd]);
+
+  const item = s.items[current];
+  const exercise = db.exercises.find((e) => e.id === item.exerciseId);
+  const left = Math.max(0, Math.ceil((restEnd - now) / 1000));
+
+  const skip = () => {
+    setSkipped((x) => [...x, item.exerciseId]);
+    const order = s.items.map((_, k) => (current + 1 + k) % s.items.length);
+    const next = order.find((k) => k !== current && done(s, s.items[k]) < s.items[k].sets);
+    if (next !== undefined) setCurrent(next);
+  };
+  const finish = () => {
+    const n = pendingSets(s);
+    if (n > 0 && !confirm(`Ainda há ${n} série(s) por fazer. Encerrar mesmo assim?`)) return;
+    mutate((d) => finishSession(d, me, s.id));
+    router.push(`/aluno/treino/${s.id}/resumo`);
+  };
+
+  return (
+    <>
+      <nav className="row" aria-label="Exercícios do treino">
+        {s.items.map((i, k) => (
+          <button key={i.exerciseId} className={`btn ${k === current ? '' : 'sec'}`} aria-current={k === current} onClick={() => setCurrent(k)}>
+            {done(s, i) >= i.sets && <Check size={16} aria-label="feito" />}
+            {db.exercises.find((e) => e.id === i.exerciseId)?.name}
+            {done(s, i) < i.sets && skipped.includes(i.exerciseId) && ' (depois)'}
+          </button>
+        ))}
+      </nav>
+      <section className="card">
+        <div><h2>{exercise?.name}</h2><p className="muted">{exercise?.instructions}</p><p className="muted">Meta: {item.sets} × {item.reps}</p></div>
+        <div className="sets muted"><span>Nº</span><span>Carga (kg)</span><span>Repetições</span><span /></div>
+        {Array.from({ length: item.sets }, (_, k) => (
+          <SetRow key={`${item.exerciseId}-${k}`} item={item} s={s} n={k + 1} onDone={(reps, loadKg) => {
+            mutate((d) => logSet(d, me, s.id, { exerciseId: item.exerciseId, setNumber: k + 1, reps, loadKg, status: 'done' }));
+            if (item.restSeconds) { setNow(Date.now()); setRestEnd(Date.now() + item.restSeconds * 1000); }
+          }} />
+        ))}
+      </section>
+      {done(s, item) < item.sets && s.items.length > 1 && <button className="btn sec" onClick={skip}>Pular e fazer depois</button>}
+      <button className="btn" onClick={finish}>Encerrar treino</button>
+      {restEnd > 0 && (
+        <div className="timer" role="timer">
+          <span>{left ? 'Descanso' : 'Descanso terminado'}</span>
+          <b>{String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}</b>
+          <button className="btn" onClick={() => setRestEnd(0)}>Fechar</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function SetRow({ item, s, n, onDone }: { item: Item; s: Session; n: number; onDone: (reps: number | null, loadKg: number | null) => void }) {
+  const log = s.logs.find((l) => l.exerciseId === item.exerciseId && l.setNumber === n);
+  const [load, setLoad] = useState(String(log?.loadKg ?? item.loadKg ?? ''));
+  const [reps, setReps] = useState(String(log?.reps ?? (parseInt(item.reps, 10) || '')));
+  const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
+  const l = num(load), r = num(reps);
+  const valid = (l === null || l >= 0) && (r === null || (Number.isInteger(r) && r >= 0));
+  return (
+    <div className="sets">
+      <b>{n}</b>
+      <input className="input" inputMode="decimal" aria-label={`Carga da série ${n}`} value={load} onChange={(e) => setLoad(e.target.value)} />
+      <input className="input" inputMode="numeric" aria-label={`Repetições da série ${n}`} value={reps} onChange={(e) => setReps(e.target.value)} />
+      <button className={`btn ${log ? 'sec' : ''}`} disabled={!valid} aria-label={`${log ? 'Atualizar' : 'Concluir'} série ${n}`} onClick={() => onDone(r, l)}>
+        {log ? <><Check size={16} aria-hidden /> Feita</> : 'Concluir'}
+      </button>
+    </div>
+  );
+}

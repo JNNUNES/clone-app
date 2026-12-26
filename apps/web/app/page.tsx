@@ -1,0 +1,22 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { resetDemo, setActor, useDb } from '@/lib/use-db';
+
+export default function Entrada() {
+  const state = useDb();
+  const router = useRouter();
+  if (!state) return <main className="page"><p className="muted" role="status">Carregando…</p></main>;
+  const enter = (id: string, path: string) => { setActor(id); router.push(path); };
+  const students = state.db.users.filter((u) => u.role === 'student');
+  return (
+    <main className="page" style={{ maxWidth: 420 }}>
+      <h1>Entrar</h1>
+      <p className="muted">Demonstração: os dados ficam só neste navegador e não há senha. Não use dados reais.</p>
+      <div className="card">
+        <button className="btn" onClick={() => enter('t1', '/personal/alunos')}>Entrar como personal</button>
+        {students.map((u) => <button key={u.id} className="btn sec" onClick={() => enter(u.id, '/aluno')}>Entrar como {u.name} (aluno)</button>)}
+      </div>
+      <button className="btn ghost" onClick={() => { if (confirm('Apagar todos os dados da demonstração?')) resetDemo(); }}>Recomeçar demonstração</button>
+    </main>
+  );
+}
