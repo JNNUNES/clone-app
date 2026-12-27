@@ -140,7 +140,7 @@ update plans set name='hack' where created_by=student_id;
 delete from plans where created_by=student_id;
 select ok((select count(*) from plans where name='Minha')=1, 'personal nao altera nem apaga a rotina do aluno');
 select denied($$insert into plan_days(plan_id,position,name) values ('60000000-0000-0000-0000-000000000000',2,'x')$$, 'personal nao mexe nos dias da rotina');
-select ok((select count(*) from exercises where org_id is null)=70, 'catalogo geral sem duplicar');
+select ok((select count(*) from exercises where org_id is null)=284, 'catalogo geral sem duplicar');
 
 set test.uid = '00000000-0000-0000-0000-000000000001';
 select ok((select count(*) from memberships)=5, 'admin ve os usuarios');

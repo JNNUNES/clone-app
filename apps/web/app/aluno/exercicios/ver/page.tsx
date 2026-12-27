@@ -24,7 +24,7 @@ export default function Exercicio() {
         return (
           <>
             <section className="card">
-              <div className="between"><h2>{e.name}</h2><Favorite id={e.id} name={e.name} on={favoritesOf(db, me.id).has(e.id)} /></div>
+              <div className="between" style={{ flexWrap: 'nowrap' }}><h2>{e.name}</h2><Favorite id={e.id} name={e.name} on={favoritesOf(db, me.id).has(e.id)} /></div>
               <ExerciseMedia exercise={e} />
               <BodyMap level={levels(e.muscles)} />
               <p><span className="muted">Principal:</span> {e.muscles[0]}{e.muscles.length > 1 && <><br /><span className="muted">Também trabalha:</span> {e.muscles.slice(1).join(', ')}</>}<br /><span className="muted">Equipamento:</span> {e.equipment}</p>

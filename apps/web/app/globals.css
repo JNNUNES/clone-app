@@ -51,7 +51,7 @@
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-3); }
   .stats > div { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: var(--sp-3); display: grid; align-content: start; }
   .stats b { font-size: var(--fs-lg); white-space: nowrap; }
-  .exercise { display: flex; align-items: center; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); }
+  .exercise { content-visibility: auto; contain-intrinsic-size: auto 82px; display: flex; align-items: center; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); }
   .exercise a { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); }
   .exercise .body-map { width: 40px; flex: none; }
   .exercise .body-map svg { height: 64px; }

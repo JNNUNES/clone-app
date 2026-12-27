@@ -59,7 +59,7 @@ test('leitura do servidor nao apaga treino por enviar nem ressuscita descartado'
 });
 
 test('pouco espaco: corta historico antigo, nunca o que falta enviar; sair apaga; sessao vencida preserva a fila', () => {
-  const { st, ana, start, now } = setup(memory(60_000));
+  const { st, ana, start, now } = setup(memory(JSON.stringify(s.seed()).length + 45_000));
   const id = start(), local = now();
   const pad = Array.from({ length: 400 }, (_, n) => ({ ...local.db.sessions[0], id: `h${n}`, startedAt: '2027-01-01', finishedAt: '2027-01-01' }));
   local.db.sessions = [...pad, ...local.db.sessions];

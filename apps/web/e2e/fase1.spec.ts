@@ -1,4 +1,5 @@
 import { CATALOG } from '../lib/catalog';
+import { addExercise } from './helpers';
 import { test, expect } from '@playwright/test';
 
 test('convite, plano, treino e acompanhamento', async ({ page }) => {
@@ -25,9 +26,9 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.getByRole('link', { name: /Ana Teste/ }).click();
   await page.getByRole('link', { name: 'Montar plano' }).click();
   await page.getByLabel('Nome do plano').fill('Força');
-  await page.getByLabel('Adicionar exercício').selectOption('supino');
+  await addExercise(page, 'Supino reto');
   await page.getByLabel('Carga (kg)').fill('20');
-  await page.getByLabel('Adicionar exercício').selectOption('remada');
+  await addExercise(page, 'Remada curvada');
   await page.getByRole('button', { name: 'Publicar para o aluno' }).click();
   await expect(page.getByRole('status')).toContainText('Publicado');
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -64,7 +65,7 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.getByRole('link', { name: /^Supino reto Peito · Barra/ }).click();
   await expect(page.getByText('10 rep × 20 kg')).toBeVisible();
   await page.getByRole('button', { name: '1RM' }).click();
-  await expect(page.locator('figcaption')).toContainText('26,7 kg');
+  await expect(page.locator('figcaption', { hasText: '1RM' })).toContainText('26,7 kg');
   expect(await noOverflow()).toBe(true);
   await page.getByRole('link', { name: '← Voltar' }).click();
   await expect(page.getByLabel('Músculo')).toHaveValue('Peito'); // filtros mantidos
@@ -95,7 +96,7 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
   await expect(page.getByRole('status')).toContainText('Dê um nome');
   await page.getByLabel('Nome da rotina').fill('Rápida');
-  await page.getByLabel('Adicionar exercício').selectOption('esteira');
+  await addExercise(page, 'Esteira');
   await expect(page.getByLabel('Repetições ou tempo')).toHaveValue('15 min');
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
   await page.getByRole('link', { name: 'Editar Rápida' }).click();
@@ -150,7 +151,7 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await rows.first().getByRole('button', { name: /^Trocar/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Buscar outro exercício').fill('remada curvada');
-  await dialog.getByRole('button', { name: /Remada curvada/ }).click();
+  await dialog.getByRole('button', { name: /^Remada curvada Costas/ }).click();
   await expect(rows.first().locator('b')).toHaveText('Remada curvada');
   await page.getByRole('button', { name: 'Começar treino' }).click();
   await expect(page.getByRole('heading', { name: 'Remada curvada' })).toBeVisible();
@@ -162,6 +163,7 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await page.getByRole('button', { name: 'Trocar exercício' }).click();
+  await dialog.getByLabel('Buscar outro exercício').fill('puxada na frente');
   await dialog.getByRole('button', { name: /Puxada na frente/ }).click();
   await expect(page.getByRole('heading', { name: 'Puxada na frente' })).toBeVisible();
   await expect(page.getByText('No lugar de Remada curvada')).toBeVisible();

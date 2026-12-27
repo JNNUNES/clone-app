@@ -11,8 +11,8 @@ Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/feature
 - Feito: fase 1 como demonstração web em `apps/web` (dados no navegador). Ver `replica/build-log.md`.
 - Feito: integração com Supabase, testada só no ambiente local (`replica/backend.md`).
 - Feito: telas do aluno Início, Atividades, Explorar, Exercícios, Corpo, rotinas próprias, treino imediato, troca de exercício e treino sem internet (app instalável). Próximas: criar exercício pelo aluno, som no fim do descanso.
-- Feito: administração em `/admin` (painel, equipe, alunos, exercícios do negócio). Falta cobrança. No banco hospedado: falta colar a migração 20261227000006.
-- Em curso: ampliar o catálogo (`replica/catalogo.md`).
+- Feito: administração em `/admin` (painel, equipe, alunos, exercícios do negócio). Falta cobrança. No banco hospedado: falta colar as migrações 20261227000006 e 20261227000007 ANTES de mandar para `main`.
+- Feito: catálogo com 283 exercícios, desenhos, créditos e lugar para vídeos próprios (`replica/catalogo.md`).
 - No ar: Supabase hospedado e Vercel (publica a cada push em `main`). **Migração nova entra no banco hospedado antes do push em `main`.**
 - Pendente: exportar/excluir conta, recuperação de senha, envio de e-mails, termos e privacidade, `replica-test`.
 - Decisões a confirmar: fim de `replica/architecture.md`.

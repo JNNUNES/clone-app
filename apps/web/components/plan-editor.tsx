@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import { ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { backend } from '@/lib/backend';
-import { defaultTarget, MUSCLES } from '@/lib/catalog';
+import { defaultTarget } from '@/lib/catalog';
 import { activeExercises, uid, type Db, type Item, type Plan } from '@/lib/store';
+import { ExercisePicker } from './exercise-picker';
 import { WEEKDAYS } from './ui';
 
 export const newPlan = (studentId: string): Plan => ({ id: uid(), studentId, name: '', status: 'draft', days: [{ id: uid(), name: 'Treino A', items: [] }] });
@@ -13,6 +14,7 @@ type Action = { label: string; status: Plan['status']; done: string; after?: () 
 export function PlanEditor({ db, initial, nameLabel, actions }: { db: Db; initial: Plan; nameLabel: string; actions: Action[] }) {
   const [plan, setPlan] = useState(initial);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [adding, setAdding] = useState<number | null>(null); // dia que recebe o exercicio
   const edit = (fn: (p: Plan) => void) => { const next = structuredClone(plan); fn(next); setPlan(next); setMessage(null); };
   const save = ({ status, done, after }: Action) => {
     const next = { ...plan, status };
@@ -52,18 +54,13 @@ export function PlanEditor({ db, initial, nameLabel, actions }: { db: Db; initia
               </fieldset>
             );
           })}
-          <label className="field">Adicionar exercício
-            <select className="input" value="" onChange={(e) => { const x = db.exercises.find((y) => y.id === e.target.value); if (x) edit((p) => { p.days[d].items.push({ exerciseId: x.id, loadKg: null, ...defaultTarget(x) }); }); }}>
-              <option value="">Escolha…</option>
-              {MUSCLES.map((m) => (
-                <optgroup key={m} label={m}>
-                  {activeExercises(db).filter((e) => e.muscles[0] === m && !day.items.some((i) => i.exerciseId === e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+          <button type="button" className="btn sec" onClick={() => setAdding(d)}><Plus size={18} aria-hidden /> Adicionar exercício</button>
         </section>
       ))}
+      {adding !== null && (
+        <ExercisePicker exercises={activeExercises(db)} exclude={plan.days[adding].items.map((i) => i.exerciseId)} onClose={() => setAdding(null)}
+          onPick={(x) => { edit((p) => { p.days[adding].items.push({ exerciseId: x.id, loadKg: null, ...defaultTarget(x) }); }); setAdding(null); }} />
+      )}
       <button className="btn sec" onClick={() => edit((p) => { p.days.push({ id: uid(), name: `Treino ${String.fromCharCode(65 + p.days.length)}`, items: [] }); })}><Plus size={18} aria-hidden /> Adicionar dia</button>
       {message && <p className={message.ok ? 'ok' : 'err'} role="status">{message.text}</p>}
       <div className="row">

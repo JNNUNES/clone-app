@@ -4,7 +4,7 @@ import { artUrl, dataUrl, MEDIA, SOURCES } from '@/lib/media';
 
 export const metadata: Metadata = { title: 'Créditos · IF-APP' };
 export default function Creditos() {
-  const list = CATALOG.filter((e) => MEDIA[e.id]).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const list = [...CATALOG].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return (
     <main className="page">
       <header><a className="muted back" href="/">← Entrada</a><h1>Créditos</h1></header>
@@ -19,16 +19,17 @@ export default function Creditos() {
       <section className="card">
         <h2>Por exercício</h2>
         {list.map((e) => {
-          const { art, data, video } = MEDIA[e.id];
+          const { art, data, video } = MEDIA[e.id] ?? {};
           return (
-            <div key={e.id} className="day">
-              <span>{e.name}</span>
-              <span className="muted" style={{ textAlign: 'right' }}>
-                {art && <><a className="underline" href={artUrl(art)}>desenho {art}</a>: Everkinetic, CC BY-SA 4.0<br /></>}
-                {data && <><a className="underline" href={dataUrl(data)}>dados</a>: Free Exercise DB, Unlicense</>}
-                {video && <><br />vídeo: IF-APP</>}
+            <p key={e.id}>
+              {e.name}<br />
+              <span className="muted">
+                {art && <><a className="underline" href={artUrl(art)}>Desenho {art}</a>: Everkinetic, CC BY-SA 4.0<br /></>}
+                {data && <><a className="underline" href={dataUrl(data)}>Dados</a>: Free Exercise DB, Unlicense</>}
+                {!art && !data && 'Texto do IF-APP'}
+                {video && <><br />Vídeo: IF-APP</>}
               </span>
-            </div>
+            </p>
           );
         })}
       </section>

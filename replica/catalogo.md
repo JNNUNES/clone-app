@@ -20,7 +20,18 @@ Pedido do usuário em 2026-12-27: de 200 a 300 exercícios, mantendo os 64 atuai
 - `apps/web/public/exercicios/`: desenhos `<código>-1.svg` e `-2.svg`, com a licença.
 - Depois de mudar o catálogo: `node scripts/catalogo-sql.mjs ../../supabase/migrations/20261227000007_catalogo.sql` (enquanto essa migração não estiver no banco hospedado; depois, arquivo novo) e atualizar o total em `replica/tests/rls.sql`.
 
+## Regras no app
+
+- Os 64 primeiros (`isBasic`) vêm antes no treino imediato e na janela de adicionar; iniciante não recebe os de `isAdvanced`; alongamento só é trocado por alongamento.
+- `needsGear`: exercícios "Peso do corpo" que pedem bola, paralelas, caixa ou roda não entram nos treinos de casa.
+- O personal adiciona exercícios por uma janela com busca (`ExercisePicker` sem `current`).
+
+## Vídeos próprios
+
+Pôr o arquivo em `apps/web/public/videos/` (ou usar um endereço https próprio) e preencher `video` na linha do exercício em `lib/media.ts`. O vídeo aparece antes do desenho, na tela do exercício e em "Como fazer" no treino. Só vídeos do usuário ou com licença registrada.
+
 ## Situação
 
-- 5 prontos, aguardando aprovação: supino declinado com barra, remada cavalinho, agachamento hack na máquina, rosca concentrada, abdominal bicicleta.
-- Depois: os demais, e desenhos também nos 64 atuais quando houver um igual.
+- 5 modelos aprovados pelo usuário em 2026-12-27; catálogo completo no mesmo dia: 283 exercícios (64 antigos + 219), 176 com desenho.
+- Sem desenho de propósito: 0275 (panturrilha com pessoa nas costas) e 0103 (extensão lombar além da linha do corpo, contra o nosso texto). Desenhos quase iguais também ficaram fora.
+- Os textos ainda não foram revisados por um profissional de educação física.

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { CATALOG, EQUIPMENT, MUSCLES } from './catalog.ts';
+import { CATALOG, EQUIPMENT, MUSCLES, isAdvanced, isStretch, needsGear } from './catalog.ts';
 import { drawings, MEDIA, mediaOf } from './media.ts';
 import * as i from './insights.ts';
 import { GOALS, LEVELS, PROGRAMS, programPlan } from './programs.ts';
@@ -150,7 +150,7 @@ test('trocar: feitas ficam, restantes passam; voltar junta; repetido e concluido
 test('sugestoes de troca: mesmo musculo principal primeiro; todo exercicio tem alternativa', () => {
   const by = (id: string) => CATALOG.find((e) => e.id === id)!;
   assert.deepEqual(k.similar(by('supino'), CATALOG).slice(0, 2).map((e) => e.muscles[0]), ['Peito', 'Peito']);
-  for (const e of CATALOG) assert.ok(k.similar(e, CATALOG).length || e.muscles[0] === 'Antebraço', e.name);
+  for (const e of CATALOG) assert.ok(k.similar(e, CATALOG).length || isStretch(e), e.name);
   const old: s.Item = { exerciseId: 'remada', sets: 4, reps: '8', loadKg: 50, restSeconds: 120 };
   assert.deepEqual(k.replacement(by('puxada'), old, []), { exerciseId: 'puxada', sets: 4, reps: '8', loadKg: null, restSeconds: 120 });
   assert.equal(k.replacement(by('prancha'), old, []).reps, '30 s');
@@ -162,6 +162,10 @@ test('treino imediato: respeita tempo, equipamento e nivel em todas as combinaco
     for (const muscles of [[], ['Peito'], ['Costas', 'Bíceps'], ['Cardio']] as k.Prefs['muscles'][]) for (const variant of [0, 1, 5]) {
       const p = { kit, minutes, level, goal, muscles }, label = JSON.stringify([p, variant]);
       const items = k.quickWorkout(CATALOG, p, [], new Set(), variant);
+      for (const e of items.map((i) => by.get(i.exerciseId)!)) {
+        assert.ok(!isStretch(e) && (level !== 'Iniciante' || !isAdvanced(e)), `${e.name} ${label}`);
+        assert.ok(kit === 'Academia' || !needsGear(e), `${e.name} ${label}`);
+      }
       const list = items.map((x) => by.get(x.exerciseId)!);
       assert.equal(new Set(list).size, list.length, label);
       if (items.length > 1) assert.ok(i.estimateMinutes({ items }) <= minutes + 2, label);

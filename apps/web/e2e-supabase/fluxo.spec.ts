@@ -1,4 +1,5 @@
 import { CATALOG } from '../lib/catalog';
+import { addExercise } from '../e2e/helpers';
 import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -54,14 +55,14 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
   await coach.getByRole('link', { name: /Ana Real/ }).click();
   await coach.getByRole('link', { name: 'Montar plano' }).click();
   await coach.getByLabel('Nome do plano').fill('Força');
-  await coach.getByLabel('Adicionar exercício').selectOption({ label: 'Supino reto' });
+  await addExercise(coach, 'Supino reto');
   await coach.getByLabel('Carga (kg)').fill('22.5');
-  await coach.getByLabel('Adicionar exercício').selectOption({ label: 'Remada curvada' });
+  await addExercise(coach, 'Remada curvada');
   await coach.getByRole('button', { name: 'Publicar para o aluno' }).click();
   await expect(coach.getByRole('status')).toContainText('Publicado');
   // publicar de novo com um segundo dia (atualiza sem duplicar)
   await coach.getByRole('button', { name: 'Adicionar dia' }).click();
-  await coach.getByLabel('Adicionar exercício').nth(1).selectOption({ label: 'Prancha' });
+  await addExercise(coach, 'Prancha', 1);
   await coach.getByRole('button', { name: 'Publicar alterações' }).click();
   await expect(coach.getByRole('status')).toContainText('Publicado');
 
