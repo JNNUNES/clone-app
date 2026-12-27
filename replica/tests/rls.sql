@@ -14,6 +14,7 @@ grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261226000004_troca_imediato.sql
 \ir ../../supabase/migrations/20261226000005_offline.sql
 \ir ../../supabase/migrations/20261227000006_administracao.sql
+\ir ../../supabase/migrations/20261227000007_catalogo.sql
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
@@ -139,7 +140,7 @@ update plans set name='hack' where created_by=student_id;
 delete from plans where created_by=student_id;
 select ok((select count(*) from plans where name='Minha')=1, 'personal nao altera nem apaga a rotina do aluno');
 select denied($$insert into plan_days(plan_id,position,name) values ('60000000-0000-0000-0000-000000000000',2,'x')$$, 'personal nao mexe nos dias da rotina');
-select ok((select count(*) from exercises where org_id is null)=65, 'catalogo geral sem duplicar');
+select ok((select count(*) from exercises where org_id is null)=70, 'catalogo geral sem duplicar');
 
 set test.uid = '00000000-0000-0000-0000-000000000001';
 select ok((select count(*) from memberships)=5, 'admin ve os usuarios');

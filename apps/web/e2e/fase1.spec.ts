@@ -1,3 +1,4 @@
+import { CATALOG } from '../lib/catalog';
 import { test, expect } from '@playwright/test';
 
 test('convite, plano, treino e acompanhamento', async ({ page }) => {
@@ -51,7 +52,7 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   const tab = (name: string) => page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name });
   await expect(page.getByLabel('treinou')).toHaveCount(1);
   await tab('Exercícios').click();
-  await expect(page.getByText('64 exercícios')).toBeVisible();
+  await expect(page.getByText(`${CATALOG.length} exercícios`)).toBeVisible();
   await page.getByLabel('Buscar exercício').fill('triceps polia');
   await expect(page.getByRole('link', { name: /Tríceps na polia com corda/ })).toBeVisible();
   await page.getByRole('button', { name: 'Favoritar Tríceps na polia com corda' }).click();

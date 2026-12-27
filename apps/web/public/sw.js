@@ -32,6 +32,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith((async () => (await caches.match(request)) ?? fetch(request))());
+  } else if (url.pathname.startsWith('/exercicios/')) { // desenhos: guarda os que ja foram vistos
+    event.respondWith((async () => {
+      const copy = await caches.match(request); if (copy) return copy;
+      const r = await fetch(request); if (r.ok) await (await caches.open(CACHE)).put(request, r.clone());
+      return r;
+    })());
   } else if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE), copy = await cache.match(url.pathname);

@@ -83,6 +83,17 @@ export const CATALOG: Exercise[] = [
   ex('bicicleta', 'Bicicleta ergométrica', 'Aparelho de cardio', ['Cardio', 'Quadríceps'], 'Ajuste o banco para o joelho ficar pouco dobrado no ponto mais baixo do pedal.'),
   ex('eliptico', 'Elíptico', 'Aparelho de cardio', ['Cardio'], 'Pés inteiros nos pedais, empurre e puxe as alças em ritmo constante.'),
   ex('remo', 'Remo ergométrico', 'Aparelho de cardio', ['Cardio', 'Costas', 'Quadríceps'], 'Empurre com as pernas, incline o tronco e puxe a alça. Volte na ordem inversa.'),
+  // Ampliacao de 2026-12: um passo por linha
+  ex('supino-declinado', 'Supino declinado com barra', 'Barra', ['Peito', 'Tríceps', 'Ombros'],
+    'Deite no banco declinado, prenda os pés e segure a barra com as mãos um pouco além da largura dos ombros.\nDesça a barra devagar até a parte de baixo do peito.\nEmpurre até estender os braços, com as costas apoiadas no banco.\nAtenção: peça ajuda a alguém para tirar e devolver a barra ao suporte.'),
+  ex('remada-cavalinho', 'Remada cavalinho', 'Máquina', ['Costas', 'Bíceps', 'Trapézio'],
+    'Suba na plataforma, dobre um pouco os joelhos e incline o tronco com a coluna reta.\nPuxe a pegada em direção à barriga, levando os cotovelos para trás.\nAproxime as escápulas por um instante e desça até estender os braços.\nAtenção: se a lombar arredondar, diminua a carga.'),
+  ex('hack-maquina', 'Agachamento hack na máquina', 'Máquina', ['Quadríceps', 'Glúteos', 'Posterior de coxa'],
+    'Encoste as costas e os ombros nos apoios e ponha os pés na plataforma, na largura dos ombros.\nSolte a trava e desça até onde conseguir manter o quadril apoiado.\nEmpurre com o pé inteiro até quase estender os joelhos.\nAtenção: os joelhos seguem a direção da ponta dos pés, sem cair para dentro.'),
+  ex('rosca-concentrada', 'Rosca concentrada', 'Halteres', ['Bíceps', 'Antebraço'],
+    'Sentado, afaste as pernas e apoie o braço na parte de dentro da coxa, com o halter perto do chão.\nDobre o cotovelo e leve o halter em direção ao ombro.\nDesça devagar até quase estender o braço. Faça um lado e depois o outro.\nAtenção: só o antebraço se move; não use o tronco para dar impulso.'),
+  ex('abdominal-bicicleta', 'Abdominal bicicleta', 'Peso do corpo', ['Abdômen'],
+    'Deitado, tire os ombros do chão, encoste as mãos de leve na cabeça e levante os pés.\nLeve um cotovelo em direção ao joelho oposto enquanto estica a outra perna.\nTroque de lado em ritmo constante, sem prender a respiração.\nAtenção: não puxe o pescoço com as mãos.'),
 ];
 
 /** Meta sugerida ao adicionar: tempo para cardio e pranchas, repeticoes para o resto. */

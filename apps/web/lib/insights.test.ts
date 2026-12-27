@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { CATALOG, EQUIPMENT, MUSCLES } from './catalog.ts';
+import { drawings, MEDIA, mediaOf } from './media.ts';
 import * as i from './insights.ts';
 import { GOALS, LEVELS, PROGRAMS, programPlan } from './programs.ts';
 import * as k from './quick.ts';
@@ -20,7 +21,7 @@ test('catalogo: ids e nomes unicos e igual ao das migracoes', () => {
   const dir = new URL('../../../supabase/migrations/', import.meta.url);
   const sql = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
   for (const e of CATALOG)
-    assert.ok(sql.includes(`('${e.name}', '${e.equipment}', array[${e.muscles.map((m) => `'${m}'`).join(',')}], '${e.instructions}')`), e.name);
+    assert.ok(sql.includes(`('${e.name}', '${e.equipment}', array[${e.muscles.map((m) => `'${m}'`).join(',')}], '${e.instructions.replaceAll("'", "''")}')`), e.name);
   assert.ok(sql.includes(`equipment = any(array[${EQUIPMENT.map((x) => `'${x}'`).join(',')}])`));
   assert.ok(sql.replace(/,\s+/g, ',').includes(`muscles <@ array[${MUSCLES.map((x) => `'${x}'`).join(',')}]`));
   for (const m of MUSCLES) assert.ok(CATALOG.some((e) => e.muscles[0] === m), m);
@@ -177,4 +178,15 @@ test('treino imediato: respeita tempo, equipamento e nivel em todas as combinaco
   const has = (list: s.Item[]) => list.some((x) => by.get(x.exerciseId)!.muscles[0] === 'Quadríceps');
   assert.ok(has(k.quickWorkout(CATALOG, { ...full, minutes: 20 }, [], new Set())));
   assert.ok(!has(k.quickWorkout(CATALOG, { ...full, minutes: 20 }, [yesterday], new Set())));
+});
+
+test('midia: todo desenho existe, tem origem e pertence ao catalogo', () => {
+  for (const [id, m] of Object.entries(MEDIA)) {
+    assert.ok(CATALOG.some((e) => e.id === id), id);
+    assert.ok(m.art || m.data || m.video, id);
+    if (m.art) for (const f of drawings(m.art)) assert.ok(existsSync(new URL(`../public${f}`, import.meta.url)), f);
+  }
+  const used = Object.values(MEDIA).flatMap((m) => m.art ?? []);
+  assert.equal(new Set(used).size, used.length);
+  assert.deepEqual(mediaOf({ ...CATALOG.find((e) => e.id === 'hack-maquina')!, own: true }), {}); // exercicio do negocio nao herda desenho
 });

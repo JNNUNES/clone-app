@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
+import { ExerciseMedia, Steps } from '@/components/exercise-media';
 import { ExercisePicker } from '@/components/exercise-picker';
 import { Page, run } from '@/components/ui';
 import { replacement } from '@/lib/quick';
@@ -71,7 +72,7 @@ function Treino({ db, s }: { db: Db; s: Session }) {
         ))}
       </nav>
       <section className="card">
-        <div><h2>{exercise?.name}</h2><p className="muted">{exercise?.instructions}</p><p className="muted">Meta: {item.sets} × {item.reps}</p>{item.swappedFrom && <p className="muted">No lugar de {db.exercises.find((e) => e.id === item.swappedFrom)?.name}, só neste treino.</p>}</div>
+        <div><h2>{exercise?.name}</h2>{exercise && <details><summary className="muted">Como fazer</summary><div className="how"><ExerciseMedia key={exercise.id} exercise={exercise} /><Steps text={exercise.instructions} /></div></details>}<p className="muted">Meta: {item.sets} × {item.reps}</p>{item.swappedFrom && <p className="muted">No lugar de {db.exercises.find((e) => e.id === item.swappedFrom)?.name}, só neste treino.</p>}</div>
         <div className="sets muted"><span>Nº</span><span>Carga (kg)</span><span>{COLUMN[repUnit(item.reps)]}</span><span /></div>
         {Array.from({ length: item.sets }, (_, k) => (
           <SetRow key={`${item.exerciseId}-${k}`} item={item} s={s} n={k + 1} onDone={(reps, loadKg) => {

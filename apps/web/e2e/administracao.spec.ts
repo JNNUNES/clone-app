@@ -1,3 +1,4 @@
+import { CATALOG } from '../lib/catalog';
 import { test, expect } from '@playwright/test';
 
 test('administracao: equipe, troca de personal, exercicio proprio e permissoes', async ({ page }) => {
@@ -77,7 +78,7 @@ test('administracao: equipe, troca de personal, exercicio proprio e permissoes',
   await enter(/Ana Teste/);
   await expect(page.getByText('Bia Personal')).toBeVisible();
   await tab('Exercícios');
-  await expect(page.getByText('65 exercícios')).toBeVisible();
+  await expect(page.getByText(`${CATALOG.length + 1} exercícios`)).toBeVisible();
 
   await enter(/Bia Personal/);
   await expect(page.getByRole('link', { name: /Ana Teste/ })).toBeVisible();
@@ -93,6 +94,6 @@ test('administracao: equipe, troca de personal, exercicio proprio e permissoes',
   await enter(/Ana Teste/);
   await expect(page.getByText('sem personal no momento')).toBeVisible();
   await tab('Exercícios');
-  await expect(page.getByText('64 exercícios')).toBeVisible();
+  await expect(page.getByText(`${CATALOG.length} exercícios`)).toBeVisible();
   expect(errors).toEqual([]);
 });

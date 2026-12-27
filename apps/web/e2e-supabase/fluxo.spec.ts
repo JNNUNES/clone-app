@@ -1,3 +1,4 @@
+import { CATALOG } from '../lib/catalog';
 import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -118,7 +119,7 @@ test('fluxo real com banco e acessos negados', async ({ browser }) => {
 
   // favorito e medidas gravam e voltam do banco
   await tab('Exercícios');
-  await expect(student.getByText('64 exercícios')).toBeVisible();
+  await expect(student.getByText(`${CATALOG.length} exercícios`)).toBeVisible();
   const star = student.getByRole('button', { name: 'Favoritar Supino reto', exact: true });
   await star.click();
   await expect(star).toHaveAttribute('aria-pressed', 'true');

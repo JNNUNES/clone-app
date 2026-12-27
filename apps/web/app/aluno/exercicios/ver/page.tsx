@@ -2,6 +2,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { BodyMap, levels } from '@/components/body-map';
+import { ExerciseMedia, Steps } from '@/components/exercise-media';
 import { Favorite } from '@/components/favorite';
 import { LineChart } from '@/components/line-chart';
 import { Page, Segmented, setText, shortDate } from '@/components/ui';
@@ -24,9 +25,10 @@ export default function Exercicio() {
           <>
             <section className="card">
               <div className="between"><h2>{e.name}</h2><Favorite id={e.id} name={e.name} on={favoritesOf(db, me.id).has(e.id)} /></div>
+              <ExerciseMedia exercise={e} />
               <BodyMap level={levels(e.muscles)} />
               <p><span className="muted">Principal:</span> {e.muscles[0]}{e.muscles.length > 1 && <><br /><span className="muted">Também trabalha:</span> {e.muscles.slice(1).join(', ')}</>}<br /><span className="muted">Equipamento:</span> {e.equipment}</p>
-              <p>{e.instructions}</p>
+              <Steps text={e.instructions} />
             </section>
             <Progresso history={exerciseHistory(sessionsOf(db, me.id, me.id), id)} />
           </>
