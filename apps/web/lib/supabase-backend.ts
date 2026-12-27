@@ -5,7 +5,7 @@ import type { Backend, Snapshot } from './backend';
 import { notify } from './changes';
 import * as offline from './offline';
 import * as store from './store';
-import { checkBody, checkMeasurement, checkPlan, DbError, emptyDb, type Db, type Item, type Role } from './store';
+import { checkBody, checkExercise, checkMeasurement, checkOrgName, checkPlan, DbError, emptyDb, type Db, type Item, type Role } from './store';
 
 let client: SupabaseClient | null = null;
 export const supabase = () =>
@@ -39,12 +39,13 @@ async function userId() {
 async function fetchAll(me: string): Promise<Db> {
   const empty = emptyDb();
   const q = supabase();
-  const [members, profiles, links, invites, exercises, plans, sessions, notes, favorites, measurements, bodies] = (await Promise.all([
+  const [orgs, members, profiles, links, invites, exercises, plans, sessions, notes, favorites, measurements, bodies] = (await Promise.all([
+    q.from('organizations').select('id, name').order('created_at').limit(1),
     q.from('memberships').select('user_id, role'),
     q.from('profiles').select('id, name'),
     q.from('trainer_students').select('trainer_id, student_id').eq('status', 'active'),
-    q.from('invites').select('trainer_id, name, email').is('accepted_at', null).gt('expires_at', new Date().toISOString()),
-    q.from('exercises').select('id, name, muscles, equipment, instructions').order('name'),
+    q.from('invites').select('id, role, trainer_id, name, email').is('accepted_at', null).gt('expires_at', new Date().toISOString()),
+    q.from('exercises').select('id, org_id, name, muscles, equipment, instructions, archived_at').order('name'),
     q.from('plans').select('id, student_id, created_by, name, status, plan_days(id, name, position, weekday, plan_items(exercise_id, position, sets, reps, load_grams, rest_seconds))')
       .not('student_id', 'is', null).neq('status', 'archived').order('updated_at', { ascending: false }),
     q.from('sessions').select('id, student_id, day_id, day_name, items, started_at, finished_at, comment, rev, set_logs(exercise_id, set_number, reps, load_grams, status)')
@@ -63,10 +64,11 @@ async function fetchAll(me: string): Promise<Db> {
   };
   const db: Db = {
     ...empty,
-    users: profiles.flatMap((p) => { const role = roleOf(p.id); return role ? [{ id: p.id, name: p.name, email: '', role }] : []; }),
+    org: orgs[0] ?? null,
+    users: profiles.flatMap((p) => { const role = roleOf(p.id); return role ? [{ id: p.id, name: p.name, email: '', role, ...(members.some((m) => m.user_id === p.id && m.role === 'admin') && { admin: true }) }] : []; }),
     links: links.map((l) => ({ trainerId: l.trainer_id, studentId: l.student_id })),
-    invites: invites.map((i) => ({ token: '', trainerId: i.trainer_id, name: i.name, email: i.email, acceptedAt: null })),
-    exercises: exercises.map((e) => ({ id: e.id, name: e.name, muscles: e.muscles, equipment: e.equipment, instructions: e.instructions })),
+    invites: invites.map((i) => ({ id: i.id, token: '', role: i.role, trainerId: i.trainer_id, name: i.name, email: i.email, acceptedAt: null })),
+    exercises: exercises.map((e) => ({ id: e.id, name: e.name, muscles: e.muscles, equipment: e.equipment, instructions: e.instructions, ...(e.org_id && { own: true }), ...(e.archived_at && { archived: true }) })),
     plans: plans.map((p) => ({
       id: p.id, studentId: p.student_id, name: p.name, status: p.status, own: p.created_by === p.student_id,
       days: [...p.plan_days].sort(byPosition).map((d: any) => ({
@@ -175,9 +177,32 @@ if (typeof window !== 'undefined') {
   setInterval(() => { if (document.visibilityState !== 'visible') return; if (unreachable) refresh(); else void sync(); }, 20_000);
 }
 
+const adminOrg = async () =>
+  ok<{ org_id: string }>(await supabase().from('memberships').select('org_id').eq('user_id', await userId()).eq('role', 'admin').limit(1).single()).org_id;
+
 export const remote: Backend = {
   load,
   invite: (name, email) => rpc<string>('create_invite', { student_name: name, student_email: email }),
+  cancelInvite: (id) => rpc('cancel_invite', { invite: id }),
+  inviteTrainer: (name, email) => rpc<string>('invite_trainer', { person_name: name, person_email: email }),
+  setTrainer: (student, trainer) => rpc('set_trainer', { student, trainer }),
+  setAdmin: (person, allow) => rpc('set_admin', { person, allow }),
+  removeTrainer: (person) => rpc('remove_trainer', { person }),
+  async renameOrg(name) {
+    checkOrgName(name);
+    ok(await supabase().from('organizations').update({ name: name.trim() }).eq('id', await adminOrg()));
+    refresh();
+  },
+  async saveExercise(e) {
+    const list = ok<any[]>(await supabase().from('exercises').select('id, name'));
+    checkExercise({ ...emptyDb(), exercises: list as store.Exercise[] }, e);
+    ok(await supabase().from('exercises').upsert({
+      id: e.id, org_id: await adminOrg(), name: e.name.trim(), muscles: e.muscles, equipment: e.equipment, instructions: e.instructions.trim(),
+      archived_at: e.archived ? new Date().toISOString() : null,
+    }));
+    refresh();
+  },
+  stats: async () => ok<store.Stats>(await supabase().rpc('org_stats')),
   async savePlan(plan) { checkPlan(plan); await rpc('save_plan', { plan }); },
   async deleteRoutine(id) { ok(await supabase().from('plans').delete().eq('id', id)); refresh(); },
   startSession: async (day) => local((db, me) => store.startSession(db, me, day)),

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { backend, type Snapshot } from './backend';
 import { EVENT } from './changes';
+import type { Db, Stats } from './store';
 
 /** null enquanto carrega. `error` preenchido quando a leitura falha. */
 export function useDb() {
@@ -20,5 +21,16 @@ export function useDb() {
     window.addEventListener('storage', load);
     return () => { window.removeEventListener(EVENT, load); window.removeEventListener('storage', load); };
   }, [load]);
+  return state;
+}
+
+/** Numeros da administracao; relidos quando os dados mudam. */
+export function useStats(db: Db) {
+  const [state, setState] = useState<{ stats?: Stats; error?: string }>({});
+  useEffect(() => {
+    let on = true;
+    backend.stats().then((stats) => { if (on) setState({ stats }); }, (e: Error) => { if (on) setState({ error: e.message }); });
+    return () => { on = false; };
+  }, [db]);
   return state;
 }

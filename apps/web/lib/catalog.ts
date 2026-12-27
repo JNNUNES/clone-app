@@ -6,7 +6,8 @@ export const MUSCLES = ['Peito', 'Costas', 'Trapézio', 'Ombros', 'Bíceps', 'Tr
 export type Muscle = (typeof MUSCLES)[number];
 export const EQUIPMENT = ['Barra', 'Halteres', 'Máquina', 'Polia', 'Kettlebell', 'Elástico', 'Barra fixa', 'Peso do corpo', 'Aparelho de cardio'] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
-export type Exercise = { id: string; name: string; muscles: Muscle[]; equipment: Equipment; instructions: string };
+export type Exercise = { id: string; name: string; muscles: Muscle[]; equipment: Equipment; instructions: string;
+  /** Criado pela administracao; os demais sao do catalogo geral. */ own?: boolean; /** Fora das buscas; continua nos planos e no historico. */ archived?: boolean };
 
 const ex = (id: string, name: string, equipment: Equipment, muscles: Muscle[], instructions: string): Exercise => ({ id, name, equipment, muscles, instructions });
 

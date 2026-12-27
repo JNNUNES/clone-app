@@ -1,10 +1,10 @@
 // Tipos, consultas e regras. No modo demonstracao os dados ficam no navegador e estas
 // funcoes repetem as regras do banco; NAO e seguranca real (a real esta em supabase/migrations).
-import { CATALOG, type Exercise } from './catalog.ts';
+import { CATALOG, EQUIPMENT, MUSCLES, type Exercise } from './catalog.ts';
 
 export type { Exercise };
 export type Role = 'trainer' | 'student';
-export type User = { id: string; name: string; email: string; role: Role };
+export type User = { id: string; name: string; email: string; role: Role; /** So com role 'trainer'. */ admin?: boolean };
 /** `swappedFrom`: so em treinos; exercicio que estava no lugar deste antes da troca. */
 export type Item = { exerciseId: string; sets: number; reps: string; loadKg: number | null; restSeconds: number; swappedFrom?: string };
 /** `weekday`: 0 = domingo. */
@@ -20,10 +20,14 @@ export type Session = {
 /** Um registro por dia. Medidas em cm; `date` no formato aaaa-mm-dd. */
 export type Measurement = { id: string; studentId: string; date: string; weightKg: number | null; bodyFatPct: number | null; girthsCm: Record<string, number> };
 export type Body = { userId: string; heightCm: number | null; weightGoalKg: number | null };
+export type Invite = { id: string; token: string; trainerId: string | null; role: Role; name: string; email: string; acceptedAt: string | null };
+/** `null` nos treinos: poucos alunos, o total mostraria o treino de alguem. */
+export type Stats = { /** Ids dos alunos sem plano publicado. */ withoutPlan: string[]; workouts30: number | null; active7: number | null };
 export type Db = {
+  org: { id: string; name: string } | null;
   users: User[];
   links: { trainerId: string; studentId: string }[];
-  invites: { token: string; trainerId: string; name: string; email: string; acceptedAt: string | null }[];
+  invites: Invite[];
   consents: { userId: string; version: string; acceptedAt: string }[];
   exercises: Exercise[];
   plans: Plan[];
@@ -35,11 +39,12 @@ export type Db = {
 };
 
 export const emptyDb = (): Db => ({
-  users: [], links: [], invites: [], consents: [], exercises: [], plans: [], sessions: [], notes: [], favorites: [], measurements: [], bodies: [],
+  org: null, users: [], links: [], invites: [], consents: [], exercises: [], plans: [], sessions: [], notes: [], favorites: [], measurements: [], bodies: [],
 });
 export const seed = (): Db => ({
   ...emptyDb(),
-  users: [{ id: 't1', name: 'Personal Demo', email: 'personal@exemplo.test', role: 'trainer' }],
+  org: { id: 'o1', name: 'Estúdio Demo' },
+  users: [{ id: 't1', name: 'Personal Demo', email: 'personal@exemplo.test', role: 'trainer', admin: true }],
   exercises: structuredClone(CATALOG),
 });
 
@@ -55,6 +60,9 @@ const canSee = (db: Db, actor: string, studentId: string) => actor === studentId
 export const userById = (db: Db, id: string) => db.users.find((u) => u.id === id);
 export const studentsOf = (db: Db, trainerId: string) => db.users.filter((u) => trains(db, trainerId, u.id));
 export const pendingInvites = (db: Db, trainerId: string) => db.invites.filter((i) => i.trainerId === trainerId && !i.acceptedAt);
+export const trainersOf = (db: Db) => db.users.filter((u) => u.role === 'trainer');
+export const trainersOfStudent = (db: Db, studentId: string) => db.users.filter((u) => trains(db, u.id, studentId));
+export const activeExercises = (db: Db) => db.exercises.filter((e) => !e.archived);
 export function planFor(db: Db, actor: string, studentId: string): Plan | undefined {
   if (!canSee(db, actor, studentId)) return undefined;
   const plan = db.plans.find((p) => p.studentId === studentId && !p.own);
@@ -80,23 +88,28 @@ export const bodyOf = (db: Db, actor: string, studentId: string) =>
 // Acoes: alteram o db recebido
 export function invite(db: Db, actor: string, name: string, email: string): string {
   need(userById(db, actor)?.role === 'trainer', 'Só o personal pode convidar.');
-  const mail = email.trim().toLowerCase();
   need(name.trim(), 'Informe o nome do aluno.');
+  return newInvite(db, actor, 'student', name, email);
+}
+function newInvite(db: Db, trainerId: string | null, role: Role, name: string, email: string): string {
+  const mail = email.trim().toLowerCase();
   need(/^\S+@\S+\.\S+$/.test(mail), 'Informe um e-mail válido.');
   need(!db.users.some((u) => u.email === mail) && !db.invites.some((i) => i.email === mail && !i.acceptedAt), 'Este e-mail já foi convidado.');
   const token = uid();
-  db.invites.push({ token, trainerId: actor, name: name.trim(), email: mail, acceptedAt: null });
+  db.invites.push({ id: token, token, trainerId, role, name: name.trim(), email: mail, acceptedAt: null });
   return token;
 }
 export function acceptInvite(db: Db, token: string, healthConsent: boolean): string {
   const inv = db.invites.find((i) => i.token === token && !i.acceptedAt);
   need(inv, 'Convite inválido ou já usado.');
-  need(healthConsent, 'Para continuar, aceite o uso dos dados de treino.');
+  need(inv!.role === 'trainer' || healthConsent, 'Para continuar, aceite o uso dos dados de treino.');
   const id = uid();
   const now = new Date().toISOString();
-  db.users.push({ id, name: inv!.name, email: inv!.email, role: 'student' });
-  db.links.push({ trainerId: inv!.trainerId, studentId: id });
-  db.consents.push({ userId: id, version: '1', acceptedAt: now });
+  db.users.push({ id, name: inv!.name, email: inv!.email, role: inv!.role });
+  if (inv!.role === 'student') {
+    db.links.push({ trainerId: inv!.trainerId!, studentId: id });
+    db.consents.push({ userId: id, version: '2', acceptedAt: now });
+  }
   inv!.acceptedAt = now;
   return id;
 }
@@ -246,4 +259,72 @@ export function saveBody(db: Db, actor: string, b: Body): void {
   need(b.userId === actor, 'Só o aluno altera estes dados.');
   checkBody(b);
   db.bodies = [...db.bodies.filter((x) => x.userId !== actor), { ...b }];
+}
+
+// Administracao: cuida de equipe, alunos e exercicios proprios; nao ve treinos nem medidas.
+const needAdmin = (db: Db, actor: string) => need(userById(db, actor)?.admin, 'Só a administração pode fazer isso.');
+const teammate = (db: Db, actor: string, id: string): User => {
+  needAdmin(db, actor);
+  need(id !== actor, 'Peça a outro administrador para mudar o seu acesso.');
+  const u = userById(db, id);
+  need(u?.role === 'trainer', 'Personal não encontrado.');
+  return u!;
+};
+export function inviteTrainer(db: Db, actor: string, name: string, email: string): string {
+  needAdmin(db, actor);
+  need(name.trim(), 'Informe o nome do personal.');
+  return newInvite(db, null, 'trainer', name, email);
+}
+export function cancelInvite(db: Db, actor: string, id: string): void {
+  const at = db.invites.findIndex((i) => i.id === id && !i.acceptedAt && (i.trainerId === actor || userById(db, actor)?.admin));
+  need(at >= 0, 'Convite não encontrado.');
+  db.invites.splice(at, 1);
+}
+/** Passa o aluno para outro personal; `null` deixa sem personal, com o app e o historico dele. */
+export function setTrainer(db: Db, actor: string, studentId: string, trainerId: string | null): void {
+  needAdmin(db, actor);
+  need(userById(db, studentId)?.role === 'student', 'Aluno não encontrado.');
+  need(trainerId === null || userById(db, trainerId)?.role === 'trainer', 'Personal não encontrado.');
+  db.links = [...db.links.filter((l) => l.studentId !== studentId), ...(trainerId ? [{ trainerId, studentId }] : [])];
+}
+export function setAdmin(db: Db, actor: string, id: string, on: boolean): void {
+  teammate(db, actor, id).admin = on;
+}
+export function removeTrainer(db: Db, actor: string, id: string): void {
+  teammate(db, actor, id);
+  need(!db.links.some((l) => l.trainerId === id), 'Passe os alunos deste personal para outro antes de tirar o acesso.');
+  db.invites = db.invites.filter((i) => i.trainerId !== id || i.acceptedAt);
+  db.users = db.users.filter((u) => u.id !== id);
+}
+export function checkOrgName(name: string): void { need(name.trim() && name.trim().length <= 80, 'Informe o nome do negócio, com até 80 letras.'); }
+export function renameOrg(db: Db, actor: string, name: string): void {
+  needAdmin(db, actor);
+  checkOrgName(name);
+  db.org = { id: db.org!.id, name: name.trim() };
+}
+export const plainText = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+export function checkExercise(db: Db, e: Exercise): void {
+  need(e.name.trim() && e.name.trim().length <= 80, 'Informe o nome do exercício, com até 80 letras.');
+  need(!db.exercises.some((x) => x.id !== e.id && plainText(x.name) === plainText(e.name)), 'Já existe um exercício com este nome.');
+  need(e.muscles.length >= 1 && e.muscles.length <= 5 && new Set(e.muscles).size === e.muscles.length && e.muscles.every((m) => MUSCLES.includes(m)), 'Escolha de 1 a 5 músculos.');
+  need(EQUIPMENT.includes(e.equipment), 'Escolha o equipamento.');
+  need(e.instructions.length <= 1000, 'As instruções podem ter até 1000 letras.');
+}
+export function saveExercise(db: Db, actor: string, e: Exercise): void {
+  needAdmin(db, actor);
+  need(!db.exercises.some((x) => x.id === e.id && !x.own), 'Exercícios do catálogo geral não mudam.');
+  checkExercise(db, e);
+  db.exercises = [...db.exercises.filter((x) => x.id !== e.id), { ...structuredClone(e), name: e.name.trim(), own: true }];
+}
+export const MIN_FOR_TOTALS = 5;
+export function stats(db: Db, actor: string, now = Date.now()): Stats {
+  needAdmin(db, actor);
+  const ids = new Set(db.links.map((l) => l.studentId));
+  const since = (days: number) => db.sessions.filter((s) => ids.has(s.studentId) && s.finishedAt && Date.parse(s.finishedAt) >= now - days * 864e5);
+  const enough = ids.size >= MIN_FOR_TOTALS;
+  return {
+    withoutPlan: [...ids].filter((id) => !db.plans.some((p) => p.studentId === id && !p.own && p.status === 'published')),
+    workouts30: enough ? since(30).length : null,
+    active7: enough ? new Set(since(7).map((s) => s.studentId)).size : null,
+  };
 }

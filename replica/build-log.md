@@ -32,3 +32,18 @@ Catálogo: `apps/web/lib/catalog.ts` é a fonte; mudou, criar migração (o test
 Sem internet: `public/sw.js` guarda as telas do aluno (estáticas, id em `?id=`; tela nova do aluno entra na lista `PAGES`); `lib/offline.ts` guarda dados e fila; `sync_session` recebe o estado completo do treino. Toda ação de treino passa por essa fila, com ou sem conexão.
 
 Supabase: o treino guarda uma cópia dos itens do dia (`sessions.items`). Ver `backend.md`.
+
+## 2026-12-27 — administração
+
+| tela | situação | o que falta |
+| --- | --- | --- |
+| S16 painel | parcial | evolução no tempo |
+| S17 equipe e alunos | feito | |
+| S18 exercícios do negócio | feito | mídia |
+| S19 cobrança | não | |
+
+- Administrador é um personal com o papel `admin` (`User.admin`). Quem cria o negócio tem os dois papéis.
+- Não vê treinos, medidas nem anotações de alunos de outros. O painel usa `org_stats`, que só devolve totais de treino com 5 alunos ou mais.
+- Trocar o personal encerra o vínculo antigo. Sem personal, o aluno mantém app, plano e histórico. O aluno vê no início quem é o personal dele.
+- Consentimento na versão `2` (`components/invite-terms.tsx`): fala do personal responsável e da troca dentro da equipe. Mudou o texto? Mudar a versão em `accept_invite`.
+- Exercício arquivado sai das buscas (`activeExercises`) e continua nos planos e no histórico.

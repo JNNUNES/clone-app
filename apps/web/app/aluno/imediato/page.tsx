@@ -10,7 +10,7 @@ import { MUSCLES, type Exercise, type Muscle } from '@/lib/catalog';
 import { estimateMinutes } from '@/lib/insights';
 import { GOALS, LEVELS } from '@/lib/programs';
 import { DEFAULT_PREFS, DURATIONS, KITS, quickWorkout, replacement, type Prefs } from '@/lib/quick';
-import { favoritesOf, sessionsOf, type Db, type Item } from '@/lib/store';
+import { activeExercises, favoritesOf, sessionsOf, type Db, type Item } from '@/lib/store';
 
 const KEY = 'treino-imediato'; // ultimas escolhas, so neste aparelho
 function savedPrefs(): Prefs {
@@ -36,7 +36,7 @@ export default function Imediato() {
 function Montar({ db, student }: { db: Db; student: string }) {
   const router = useRouter();
   const sessions = sessionsOf(db, student, student);
-  const make = (p: Prefs, variant: number) => quickWorkout(db.exercises, p, sessions, favoritesOf(db, student), variant);
+  const make = (p: Prefs, variant: number) => quickWorkout(activeExercises(db), p, sessions, favoritesOf(db, student), variant);
   const [state, setState] = useState(() => { const prefs = savedPrefs(); return { prefs, variant: 0, items: make(prefs, 0) }; });
   const [swapping, setSwapping] = useState<Item | null>(null);
   const [error, setError] = useState('');
@@ -102,7 +102,7 @@ function Montar({ db, student }: { db: Db; student: string }) {
         <p className="muted">Sugestão automática, sem avaliação individual. Aqueça antes. Se você tem dor, lesão ou problema de saúde, fale antes com um profissional.</p>
       </section>
       {swapping && (
-        <ExercisePicker exercises={db.exercises} current={find(swapping.exerciseId)} exclude={items.map((i) => i.exerciseId)} onClose={() => setSwapping(null)}
+        <ExercisePicker exercises={activeExercises(db)} current={find(swapping.exerciseId)} exclude={items.map((i) => i.exerciseId)} onClose={() => setSwapping(null)}
           onPick={(to: Exercise) => { setItems(items.map((i) => (i === swapping ? replacement(to, i, sessions) : i))); setSwapping(null); }} />
       )}
     </>

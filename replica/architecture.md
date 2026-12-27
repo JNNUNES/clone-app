@@ -26,7 +26,7 @@ Estrutura: `apps/web`, `apps/mobile` (fase 2), `packages/shared` (tipos e valida
 
 - Aluno: os próprios dados e os planos publicados para ele.
 - Personal: apenas alunos com vínculo ativo.
-- Administração: usuários, vínculos, catálogo e assinatura. **Não vê dados de saúde nem treinos.**
+- Administração: usuários, vínculos, catálogo e assinatura, sempre por funções do banco (`set_trainer`, `set_admin`, `remove_trainer`, `invite_trainer`). **Não vê dados de saúde nem treinos.**
 - Convites: funções no banco. Webhooks do Stripe e exclusão de conta: pelo servidor (fase futura).
 - As rotas `/api/orgs`, `/api/invites*` e `/api/plans/:id/publish` da tabela abaixo viraram funções do banco (`create_org`, `create_invite`, `accept_invite`, `save_plan`).
 

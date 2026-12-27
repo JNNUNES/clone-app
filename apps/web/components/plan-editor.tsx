@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { backend } from '@/lib/backend';
 import { defaultTarget, MUSCLES } from '@/lib/catalog';
-import { uid, type Db, type Item, type Plan } from '@/lib/store';
+import { activeExercises, uid, type Db, type Item, type Plan } from '@/lib/store';
 import { WEEKDAYS } from './ui';
 
 export const newPlan = (studentId: string): Plan => ({ id: uid(), studentId, name: '', status: 'draft', days: [{ id: uid(), name: 'Treino A', items: [] }] });
@@ -57,7 +57,7 @@ export function PlanEditor({ db, initial, nameLabel, actions }: { db: Db; initia
               <option value="">Escolha…</option>
               {MUSCLES.map((m) => (
                 <optgroup key={m} label={m}>
-                  {db.exercises.filter((e) => e.muscles[0] === m && !day.items.some((i) => i.exerciseId === e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                  {activeExercises(db).filter((e) => e.muscles[0] === m && !day.items.some((i) => i.exerciseId === e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
                 </optgroup>
               ))}
             </select>

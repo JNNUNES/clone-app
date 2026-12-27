@@ -31,11 +31,11 @@ Ver execucao e adesao do aluno,personal,must,no,partial,sem indicadores
 Ficha do aluno com historico e anotacoes,personal,must,no,yes,
 Alertas de aluno parado ou plano vencendo,personal,should,no,no,
 Comentarios entre personal e aluno,personal,should,no,partial,so o aluno comenta
-Papeis e permissoes,admin,must,no,no,
-Gerenciar personais e alunos,admin,must,no,no,
-Gerenciar catalogo de exercicios,admin,must,no,no,
+Papeis e permissoes,admin,must,no,yes,
+Gerenciar personais e alunos,admin,must,no,yes,
+Gerenciar catalogo de exercicios,admin,must,no,yes,sem midia; o catalogo geral nao muda
 Planos e cobrancas,admin,should,no,no,
-Indicadores da operacao,admin,should,no,no,
+Indicadores da operacao,admin,should,no,partial,contagens simples
 Assinatura premium com periodo de teste,pagamentos,should,yes,no,
 Navegacao principal do aluno (Treinos Atividades Explorar Exercicios Corpo),aluno,must,yes,yes,
 Buscar e filtrar exercicios por musculo e equipamento,aluno,must,yes,yes,

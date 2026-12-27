@@ -28,7 +28,7 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [ ] Envio do convite por e-mail
 - [ ] Termos e política de privacidade
 
-Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo; `20261226000003_rotinas.sql`: rotinas do aluno; `20261226000004_troca_imediato.sql`: troca de exercício e treino imediato; `20261226000005_offline.sql`: envio do treino feito sem internet). Aplicar antes de publicar a versão do app que as usa.
+Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo aplica só as novas (`20261226000002_aluno.sql`: favoritos, medidas, altura e meta, catálogo; `20261226000003_rotinas.sql`: rotinas do aluno; `20261226000004_troca_imediato.sql`: troca de exercício e treino imediato; `20261226000005_offline.sql`: envio do treino feito sem internet; `20261227000006_administracao.sql`: área de administração). Aplicar antes de publicar a versão do app que as usa.
 
 ## Limites conhecidos
 

@@ -20,7 +20,7 @@ export default function Entrada() {
   return (
     <main className="page" style={{ maxWidth: 420 }}>
       {state.error && <p className="err" role="alert">{state.error}</p>}
-      {!state.actor ? <><h1>IF-APP</h1><AuthForm /><p className="muted">É aluno? Abra o link de convite do seu personal.</p></> : (
+      {!state.actor ? <><h1>IF-APP</h1><AuthForm /><p className="muted">Aluno, personal e administração entram por aqui, cada um com a sua conta. Recebeu um convite? No primeiro acesso, abra o link dele.</p></> : (
         <>
           <h1>Primeiro acesso</h1>
           <form className="card" onSubmit={async (e) => {
@@ -28,7 +28,7 @@ export default function Entrada() {
             try { ok(await supabase().rpc('create_org', { org_name: org, person_name: name })); refresh(); }
             catch (err) { setError((err as Error).message); }
           }}>
-            <p className="muted">Para personais. Se você é aluno, abra o link de convite em vez de preencher isto.</p>
+            <p className="muted">Para quem vai abrir o próprio negócio. Se você é aluno ou vai entrar em uma equipe, abra o link de convite em vez de preencher isto.</p>
             <label className="field">Seu nome<input className="input" required value={name} onChange={(e) => setName(e.target.value)} /></label>
             <label className="field">Nome do seu negócio<input className="input" required value={org} onChange={(e) => setOrg(e.target.value)} /></label>
             {error && <p className="err" role="alert">{error}</p>}

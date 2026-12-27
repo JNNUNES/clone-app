@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChartColumn, ClipboardList, CloudOff, Compass, Dumbbell, LogOut, Ruler } from 'lucide-react';
+import { ChartColumn, ClipboardList, CloudOff, Compass, Dumbbell, LayoutDashboard, LogOut, Ruler, ShieldCheck, Users } from 'lucide-react';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { userById, type Db, type Role, type User } from '@/lib/store';
 import { backend, isDemo } from '@/lib/backend';
@@ -15,12 +15,18 @@ const TABS = [
   { href: '/aluno/exercicios', label: 'Exercícios', Icon: Dumbbell },
   { href: '/aluno/corpo', label: 'Corpo', Icon: Ruler },
 ];
-function StudentNav() {
+const ADMIN_TABS = [
+  { href: '/admin', label: 'Painel', Icon: LayoutDashboard },
+  { href: '/admin/equipe', label: 'Equipe', Icon: ShieldCheck },
+  { href: '/admin/alunos', label: 'Alunos', Icon: Users },
+  { href: '/admin/exercicios', label: 'Exercícios', Icon: Dumbbell },
+];
+function Tabs({ list }: { list: typeof TABS }) {
   const path = usePathname();
   return (
     <nav className="tabs" aria-label="Principal">
-      {TABS.map(({ href, label, Icon }) => {
-        const current = href === '/aluno' ? path === href : path.startsWith(href);
+      {list.map(({ href, label, Icon }) => {
+        const current = href === list[0].href ? path === href : path.startsWith(href);
         return <Link key={href} href={href} aria-current={current ? 'page' : undefined}><Icon size={22} aria-hidden />{label}</Link>;
       })}
     </nav>
@@ -52,27 +58,27 @@ async function leave() {
   return true;
 }
 
-/** So mostra o conteudo para o papel certo, ja com os dados carregados. `focus` esconde o menu. */
-export function Page({ role, title, back, focus, children }: { role: Role; title: string; back?: string; focus?: boolean; children: (db: Db, me: User) => ReactNode }) {
+/** So mostra o conteudo para o papel certo, ja com os dados carregados. `admin`: area da administracao. `focus` esconde o menu. */
+export function Page({ role, admin, title, back, backLabel = 'Voltar', focus, children }: { role: Role; admin?: boolean; title: string; back?: string; backLabel?: string; focus?: boolean; children: (db: Db, me: User) => ReactNode }) {
   const state = useDb();
   const router = useRouter();
   if (!state) return <main className="page"><p className="muted" role="status">Carregando…</p></main>;
   if (state.error) return <main className="page"><p className="err" role="alert">{state.error}</p><button className="btn" onClick={() => location.reload()}>Tentar de novo</button></main>;
   const me = state.actor ? userById(state.db, state.actor) : undefined;
-  if (!me || me.role !== role)
-    return <main className="page"><h1>Sem permissão</h1><p className="muted">Entre como {role === 'trainer' ? 'personal' : 'aluno'} para ver esta tela.</p><Link className="btn" href="/">Ir para a entrada</Link></main>;
-  const tabs = role === 'student' && !focus;
+  if (!me || me.role !== role || (admin && !me.admin))
+    return <main className="page"><h1>Sem permissão</h1><p className="muted">{admin ? 'Só a administração do negócio vê esta tela.' : `Entre como ${role === 'trainer' ? 'personal' : 'aluno'} para ver esta tela.`}</p><Link className="btn" href="/">Ir para a entrada</Link></main>;
+  const tabs = !focus && (admin ? ADMIN_TABS : role === 'student' ? TABS : null);
   return (
     <main className={tabs ? 'page has-tabs' : 'page'}>
       <header className="top">
         <div>
-          {back && <Link className="muted back" href={back}>← Voltar</Link>}
+          {back && <Link className="muted back" href={back}>← {backLabel}</Link>}
           <h1>{title}</h1>
-          <p className="muted">{me.name}{isDemo && ' · demonstração'}</p>
+          <p className="muted">{admin ? state.db.org?.name : me.name}{isDemo && ' · demonstração'}</p>
         </div>
         <button className="btn ghost" onClick={() => { void leave().then((left) => { if (left) router.push('/'); }); }}><LogOut size={18} aria-hidden /> Sair</button>
       </header>
-      {tabs && <StudentNav />}
+      {tabs && <Tabs list={tabs} />}
       {role === 'student' && <Connection {...state} />}
       {children(state.db, me)}
     </main>

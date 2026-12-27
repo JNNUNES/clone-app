@@ -13,6 +13,7 @@ grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261226000003_rotinas.sql
 \ir ../../supabase/migrations/20261226000004_troca_imediato.sql
 \ir ../../supabase/migrations/20261226000005_offline.sql
+\ir ../../supabase/migrations/20261227000006_administracao.sql
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
@@ -143,4 +144,82 @@ select ok((select count(*) from exercises where org_id is null)=65, 'catalogo ge
 set test.uid = '00000000-0000-0000-0000-000000000001';
 select ok((select count(*) from memberships)=5, 'admin ve os usuarios');
 select ok((select count(*) from sessions)+(select count(*) from measurements)+(select count(*) from student_profiles)=0, 'admin nao ve dados de saude');
+
+-- administracao (1 = admin; 2 e 4 = personais; 3 e 5 = alunos; 6 = de fora)
+select denied($$insert into memberships values ('10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000001','trainer')$$, 'admin nao grava papel direto');
+select denied($$insert into trainer_students(org_id,trainer_id,student_id) values ('10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000003')$$, 'admin nao grava vinculo direto');
+delete from memberships;
+select ok((select count(*) from memberships)=5, 'admin nao apaga papel direto');
+insert into exercises(org_id,name,muscles,equipment) values ('10000000-0000-0000-0000-000000000000','Supino da casa',array['Peito'],'Barra');
+select fails($$insert into exercises(org_id,name,muscles,equipment) values ('10000000-0000-0000-0000-000000000000','supino da casa ',array['Peito'],'Barra')$$, 'exercises_own_name', 'exercicio proprio nao repete nome');
+select fails($$insert into exercises(org_id,name,muscles,equipment) values ('10000000-0000-0000-0000-000000000000','X',array['Asa'],'Barra')$$, 'exercises_own_check', 'musculo desconhecido recusado');
+select fails($$insert into exercises(org_id,name,muscles) values ('10000000-0000-0000-0000-000000000000','X',array['Peito'])$$, 'exercises_own_check', 'exercicio sem equipamento recusado');
+select denied($$insert into exercises(name,muscles,equipment) values ('X',array['Peito'],'Barra')$$, 'admin nao muda o catalogo geral');
+select ok(org_stats() = '{"withoutPlan":["00000000-0000-0000-0000-000000000005"],"workouts30":null,"active7":null}', 'com poucos alunos, sem total de treinos');
+select fails($$select set_trainer('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004')$$, 'autorizou', 'sem consentimento nao troca de personal');
+reset role;
+insert into consents(user_id,kind,version) values ('00000000-0000-0000-0000-000000000003','health_data','1');
+insert into auth.users values ('00000000-0000-0000-0000-000000000006','novo@x.test',now());
+insert into profiles(id,name) values ('00000000-0000-0000-0000-000000000006','Fora');
+update auth.users set email='aluno@x.test', email_confirmed_at=now() where id='00000000-0000-0000-0000-000000000003';
+set role authenticated;
+select fails($$select set_trainer('00000000-0000-0000-0000-000000000006','00000000-0000-0000-0000-000000000004')$$, 'Aluno não encontrado', 'admin nao puxa quem e de fora');
+select fails($$select set_trainer('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000006')$$, 'Personal não encontrado', 'nem entrega aluno a quem e de fora');
+select fails($$select remove_trainer('00000000-0000-0000-0000-000000000002')$$, 'Passe os alunos', 'personal com alunos nao sai');
+select set_trainer('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004');
+set test.uid = '00000000-0000-0000-0000-000000000002';
+select ok((select count(*) from plans)+(select count(*) from sessions)+(select count(*) from measurements)=0, 'personal antigo perde o acesso');
+select fails($$select set_trainer('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000002')$$, 'Só a administração', 'personal nao troca responsavel');
+select fails($$select org_stats()$$, 'Só a administração', 'personal nao ve numeros da operacao');
+select fails($$select set_admin('00000000-0000-0000-0000-000000000002', true)$$, 'Só a administração', 'personal nao vira admin');
+select ok((select count(*) from exercises where org_id is not null)=1, 'personal ve o exercicio da organizacao');
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select ok((select count(*) from plans)=2 and (select count(*) from measurements)=1, 'personal novo ve o aluno');
+select save_plan(jsonb_build_object('id','30000000-0000-0000-0000-000000000000','studentId','00000000-0000-0000-0000-000000000003','name','B','status','published',
+  'days', jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'name','D','items', jsonb_build_array(jsonb_build_object('exerciseId','20000000-0000-0000-0000-000000000000','sets',1,'reps','1'))))));
+select ok((select name from plans where id='30000000-0000-0000-0000-000000000000')='B', 'personal novo edita o plano que o outro montou');
+set test.uid = '00000000-0000-0000-0000-000000000001';
+select set_admin('00000000-0000-0000-0000-000000000002', true);
+select ok((select count(*) from memberships where role='admin')=2, 'admin da acesso a outro');
+select fails($$select set_admin('00000000-0000-0000-0000-000000000001', false)$$, 'outro administrador', 'admin nao tira o proprio acesso');
+select fails($$select set_admin('00000000-0000-0000-0000-000000000003', true)$$, 'Personal não encontrado', 'aluno nao vira admin por engano');
+select remove_trainer('00000000-0000-0000-0000-000000000002');
+select ok(not exists (select 1 from memberships where user_id='00000000-0000-0000-0000-000000000002'), 'tirar acesso remove os papeis');
+select set_trainer('00000000-0000-0000-0000-000000000003', null);
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select ok((select count(*) from measurements)=0, 'aluno sem personal nao e visto');
+set test.uid = '00000000-0000-0000-0000-000000000003';
+select ok((select count(*) from plans)=2 and (select count(*) from sessions)=1 and (select count(*) from measurements)=1, 'aluno sem personal mantem os proprios dados');
+-- convites
+set test.uid = '00000000-0000-0000-0000-000000000001';
+select set_config('test.t1', invite_trainer('Novo','Novo@x.test'), false), set_config('test.t2', invite_trainer('Aluno','aluno@x.test'), false);
+select fails($$select invite_trainer('Novo','novo@x.test')$$, 'já foi convidado', 'personal convidado uma vez');
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select fails($$select invite_trainer('X','x@x.test')$$, 'Só a administração', 'personal nao convida personal');
+select fails(format('select cancel_invite(%L)', (select id from invites limit 1)), 'não encontrado', 'personal nao cancela convite da administracao');
+set test.uid = '00000000-0000-0000-0000-000000000003';
+select fails($$select accept_invite(current_setting('test.t1'), false)$$, 'outro e-mail', 'convite de personal preso ao e-mail');
+select fails($$select accept_invite(current_setting('test.t2'), false)$$, 'já é usada', 'conta de aluno nao vira personal');
+set test.uid = '00000000-0000-0000-0000-000000000006';
+select ok((select role from invite_info(current_setting('test.t1')))='trainer', 'convite informa o papel');
+select accept_invite(current_setting('test.t1'), false);
+select ok((select string_agg(role, ',') from memberships)='trainer', 'convidado entra so como personal');
+select ok((select count(*) from trainer_students)+(select count(*) from sessions)+(select count(*) from consents)=0, 'personal novo comeca sem alunos');
+set test.uid = '00000000-0000-0000-0000-000000000001';
+select cancel_invite((select id from invites where accepted_at is null));
+select fails($$select accept_invite(current_setting('test.t2'), false)$$, 'confirme', 'sem e-mail confirmado nao aceita');
+reset role;
+-- organizacao com 5 alunos: aparecem os totais
+insert into auth.users select ('00000000-0000-0000-0000-0000000000'||n)::uuid from generate_series(11,14) n;
+insert into profiles(id) select ('00000000-0000-0000-0000-0000000000'||n)::uuid from generate_series(11,14) n;
+insert into memberships select '10000000-0000-0000-0000-000000000000', ('00000000-0000-0000-0000-0000000000'||n)::uuid, 'student' from generate_series(11,14) n;
+insert into trainer_students(org_id,trainer_id,student_id) select '10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000004', ('00000000-0000-0000-0000-0000000000'||n)::uuid from generate_series(11,14) n;
+insert into sessions(id,org_id,student_id,started_at,finished_at) select gen_random_uuid(),'10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000011', now()-d, now()-d
+  from unnest(array[interval '1 day', interval '10 days', interval '40 days']) d;
+set role authenticated;
+select ok(org_stats() - 'withoutPlan' = '{"workouts30":2,"active7":1}' and jsonb_array_length(org_stats()->'withoutPlan')=5, 'com 5 alunos, os totais aparecem');
+select ok((select count(*) from sessions)=0, 'admin continua sem ver treinos');
+reset role;
+select ok(not has_function_privilege('anon','public.set_trainer(uuid,uuid)','execute') and not has_function_privilege('anon','public.org_stats()','execute')
+  and not has_function_privilege('anon','public.invite_trainer(text,text)','execute') and not has_function_privilege('authenticated','app.admin_org()','execute'), 'funcoes fechadas para visitante');
 reset role;

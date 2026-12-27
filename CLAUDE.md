@@ -6,12 +6,15 @@ Identidade: `replica/design/IF-APP_PALETA_DE_CORES.md` (tema escuro único, dest
 
 Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/features.csv`, `supabase/migrations/`.
 
-## Estado (2026-12-26)
+## Estado (2026-12-27)
 - Feito: reconhecimento (inclui telas vistas em gravações do usuário), arquitetura e design (`replica/design/`; após mudar `tokens.json`, rodar `build.py` e copiar `tokens.css` e `tailwind.css` para `apps/web/app/`).
 - Feito: fase 1 como demonstração web em `apps/web` (dados no navegador). Ver `replica/build-log.md`.
 - Feito: integração com Supabase, testada só no ambiente local (`replica/backend.md`).
-- Feito: telas do aluno Início, Atividades, Explorar, Exercícios, Corpo, rotinas próprias, treino imediato, troca de exercício e treino sem internet (app instalável). Próximas: criar exercício, som no fim do descanso, área de administração.
-- Pendente: projeto Supabase hospedado (o usuário cria), exportar/excluir conta, e-mail de convite, `replica-test`.
+- Feito: telas do aluno Início, Atividades, Explorar, Exercícios, Corpo, rotinas próprias, treino imediato, troca de exercício e treino sem internet (app instalável). Próximas: criar exercício pelo aluno, som no fim do descanso.
+- Feito: administração em `/admin` (painel, equipe, alunos, exercícios do negócio). Falta cobrança. No banco hospedado: falta colar a migração 20261227000006.
+- Em curso: ampliar o catálogo (`replica/catalogo.md`).
+- No ar: Supabase hospedado e Vercel (publica a cada push em `main`). **Migração nova entra no banco hospedado antes do push em `main`.**
+- Pendente: exportar/excluir conta, recuperação de senha, envio de e-mails, termos e privacidade, `replica-test`.
 - Decisões a confirmar: fim de `replica/architecture.md`.
 
 ## Regras

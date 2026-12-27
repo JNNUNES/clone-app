@@ -1,5 +1,5 @@
 'use client';
-import type { Body, Db, Item, Measurement, Plan, SetLog } from './store';
+import type { Body, Db, Exercise, Item, Measurement, Plan, SetLog, Stats } from './store';
 import { demo } from './demo-backend';
 import { remote } from './supabase-backend';
 
@@ -11,6 +11,15 @@ export type Backend = {
   /** Tenta enviar os treinos guardados; devolve quantos faltam. */
   flush(): Promise<number>;
   invite(name: string, email: string): Promise<string>;
+  cancelInvite(id: string): Promise<void>;
+  // administracao
+  inviteTrainer(name: string, email: string): Promise<string>;
+  setTrainer(studentId: string, trainerId: string | null): Promise<void>;
+  setAdmin(id: string, on: boolean): Promise<void>;
+  removeTrainer(id: string): Promise<void>;
+  renameOrg(name: string): Promise<void>;
+  saveExercise(e: Exercise): Promise<void>;
+  stats(): Promise<Stats>;
   savePlan(plan: Plan): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
   startSession(dayId: string): Promise<string>;

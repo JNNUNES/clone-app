@@ -1,15 +1,14 @@
 // Calculos das telas do aluno. Consideram so treinos encerrados e series feitas.
 import { MUSCLES, type Exercise, type Muscle } from './catalog.ts';
-import { dayKey, logUnit, repUnit, volumeKg, type Day, type Session } from './store.ts';
+import { dayKey, logUnit, plainText, repUnit, volumeKg, type Day, type Session } from './store.ts';
 
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 export type Filter = { q: string; muscle: string; equipment: string; onlyFavorites: boolean };
 /** Busca sem diferenciar acentos. Quem tem o musculo como principal vem primeiro. */
 export function filterExercises(list: Exercise[], f: Filter, favorites: Set<string>): Exercise[] {
-  const words = plain(f.q).split(/\s+/).filter(Boolean);
+  const words = plainText(f.q).split(/\s+/).filter(Boolean);
   return list
     .filter((e) => (!f.muscle || e.muscles.includes(f.muscle as Muscle)) && (!f.equipment || e.equipment === f.equipment) && (!f.onlyFavorites || favorites.has(e.id)))
-    .filter((e) => { const text = plain([e.name, e.equipment, ...e.muscles].join(' ')); return words.every((w) => text.includes(w)); })
+    .filter((e) => { const text = plainText([e.name, e.equipment, ...e.muscles].join(' ')); return words.every((w) => text.includes(w)); })
     .sort((a, b) => Number(b.muscles[0] === f.muscle) - Number(a.muscles[0] === f.muscle) || a.name.localeCompare(b.name, 'pt-BR'));
 }
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { CATALOG, MUSCLES } from './catalog.ts';
+import { CATALOG, EQUIPMENT, MUSCLES } from './catalog.ts';
 import * as i from './insights.ts';
 import { GOALS, LEVELS, PROGRAMS, programPlan } from './programs.ts';
 import * as k from './quick.ts';
@@ -21,6 +21,8 @@ test('catalogo: ids e nomes unicos e igual ao das migracoes', () => {
   const sql = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
   for (const e of CATALOG)
     assert.ok(sql.includes(`('${e.name}', '${e.equipment}', array[${e.muscles.map((m) => `'${m}'`).join(',')}], '${e.instructions}')`), e.name);
+  assert.ok(sql.includes(`equipment = any(array[${EQUIPMENT.map((x) => `'${x}'`).join(',')}])`));
+  assert.ok(sql.replace(/,\s+/g, ',').includes(`muscles <@ array[${MUSCLES.map((x) => `'${x}'`).join(',')}]`));
   for (const m of MUSCLES) assert.ok(CATALOG.some((e) => e.muscles[0] === m), m);
 });
 

@@ -6,7 +6,7 @@ import { Favorite } from '@/components/favorite';
 import { Page } from '@/components/ui';
 import { EQUIPMENT, MUSCLES } from '@/lib/catalog';
 import { filterExercises, type Filter } from '@/lib/insights';
-import { favoritesOf } from '@/lib/store';
+import { activeExercises, favoritesOf } from '@/lib/store';
 
 const none: Filter = { q: '', muscle: '', equipment: '', onlyFavorites: false };
 let last = none; // mantem os filtros ao voltar de um exercicio
@@ -18,7 +18,7 @@ export default function Exercicios() {
     <Page role="student" title="Exercícios">
       {(db, me) => {
         const favorites = favoritesOf(db, me.id);
-        const found = filterExercises(db.exercises, f, favorites);
+        const found = filterExercises(activeExercises(db), f, favorites);
         return (
           <>
             <input className="input" type="search" aria-label="Buscar exercício" placeholder="Nome, músculo ou aparelho" value={f.q} onChange={(e) => set({ q: e.target.value })} />

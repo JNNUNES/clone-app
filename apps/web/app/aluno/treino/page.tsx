@@ -6,7 +6,7 @@ import { Check } from 'lucide-react';
 import { ExercisePicker } from '@/components/exercise-picker';
 import { Page, run } from '@/components/ui';
 import { replacement } from '@/lib/quick';
-import { pendingSets, repUnit, sessionById, sessionsOf, type Db, type Exercise, type Item, type Session } from '@/lib/store';
+import { activeExercises, pendingSets, repUnit, sessionById, sessionsOf, type Db, type Exercise, type Item, type Session } from '@/lib/store';
 import { backend } from '@/lib/backend';
 
 export default function TreinoPage() {
@@ -90,7 +90,7 @@ function Treino({ db, s }: { db: Db; s: Session }) {
       <button className="btn" onClick={finish}>Encerrar treino</button>
       <button className="btn ghost err" onClick={discard}>Descartar treino</button>
       {swapping && exercise && (
-        <ExercisePicker exercises={db.exercises} current={exercise} onPick={swap} onClose={() => setSwapping(false)}
+        <ExercisePicker exercises={activeExercises(db)} current={exercise} onPick={swap} onClose={() => setSwapping(false)}
           exclude={s.items.map((i) => i.exerciseId).filter((x) => x !== item.swappedFrom)} first={item.swappedFrom}
           note={done(s, item) > 0 ? 'As séries já feitas ficam no exercício atual. As que faltam passam para o novo, só neste treino.' : 'A troca vale só para este treino.'} />
       )}

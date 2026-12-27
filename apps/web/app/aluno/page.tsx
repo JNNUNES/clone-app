@@ -5,13 +5,14 @@ import { Check, Zap } from 'lucide-react';
 import { Page, run, WEEKDAYS, when } from '@/components/ui';
 import { backend } from '@/lib/backend';
 import { estimateMinutes, trainedDays } from '@/lib/insights';
-import { dayKey, planFor, routinesOf, sessionsOf, type Plan, type Session } from '@/lib/store';
+import { dayKey, planFor, routinesOf, sessionsOf, trainersOfStudent, type Plan, type Session } from '@/lib/store';
 
 export default function Treinos() {
   return (
     <Page role="student" title="Meus treinos">
       {(db, me) => {
         const plan = planFor(db, me.id, me.id);
+        const coach = trainersOfStudent(db, me.id).map((u) => u.name).join(' e ');
         const routines = routinesOf(db, me.id, me.id);
         const sessions = sessionsOf(db, me.id, me.id);
         const last = sessions.find((s) => s.finishedAt);
@@ -24,8 +25,8 @@ export default function Treinos() {
               <div key={s.id} className="card day"><div><b>{s.dayName}</b><p className="muted">Aberto em {when(s.startedAt)}</p></div><Link className="btn" href={`/aluno/treino?id=${s.id}`}>Continuar</Link></div>
             ))}
             {!loose.some((s) => !s.dayId) && <Link className="card" href="/aluno/imediato"><b><Zap size={18} aria-hidden style={{ display: 'inline', verticalAlign: '-3px' }} /> Treino imediato</b><span className="muted">Diga o tempo e o equipamento e receba um treino pronto.</span></Link>}
-            <h2>Plano do personal</h2>
-            {plan ? <Dias plan={plan} sessions={sessions} /> : <p className="card muted">Seu personal ainda não publicou um plano.</p>}
+            <div className="between"><h2>Plano do personal</h2>{coach && <span className="muted">{coach}</span>}</div>
+            {plan ? <Dias plan={plan} sessions={sessions} /> : <p className="card muted">{coach ? 'Seu personal ainda não publicou um plano.' : 'Você está sem personal no momento. Suas rotinas e seu histórico continuam aqui.'}</p>}
             <div className="between"><h2>Minhas rotinas</h2><Link className="link" href="/aluno/explorar">Ver planos prontos</Link></div>
             {routines.map((r) => <Dias key={r.id} plan={r} sessions={sessions} />)}
             <Link className="btn sec" href="/aluno/rotinas/editar?id=nova">Criar rotina</Link>
