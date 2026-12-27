@@ -28,6 +28,10 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [x] Projeto hospedado: 18 tabelas, visitante sem acesso a nenhuma, cadastro do personal concluído (27/12/2026)
 - [x] Confirmação de e-mail ligada no projeto hospedado e usada no cadastro do personal
 - [x] Convite, plano e treino em modo avião testados pelo dono no projeto hospedado, com celular real (27/12/2026; aluno criado pelo painel, sem e-mail)
+- [x] Revisão completa em 27/12/2026: `e2e-supabase/seguranca.spec.ts` tenta ler, mudar, apagar e gravar em nome dos outros, tabela por tabela, como aluno, personal, administração, conta sem empresa e visitante
+- [x] Permissões mínimas por tabela e limites de tamanho (`20261228000008_seguranca.sql`); tabela nova precisa de grant explícito
+- [x] Cabeçalhos de segurança do site (`apps/web/next.config.mjs`): vídeo ou serviço de outro endereço precisa entrar na lista
+- [ ] No painel: senha mínima 8, Secure password change ligado, Redirect URLs só com o endereço do site, verificação em duas etapas nas contas Supabase, Vercel e GitHub
 - [ ] Limites de tentativas (conferir no painel)
 - [x] Recuperação de senha (`/senha`): resposta igual para e-mail sem conta, link de uso único gasto só ao salvar, outros aparelhos saem
 - [ ] Modelo de e-mail em português e SMTP no projeto hospedado
@@ -41,6 +45,9 @@ Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo 
 ## Limites conhecidos
 
 - O aluno fica com uma cópia dos próprios dados no navegador (armazenamento local, sem criptografia própria) para treinar sem internet. Sair apaga a cópia. Se a sessão vencer com treino por enviar, a cópia fica guardada até o próximo login dele. Citar isso na política de privacidade.
+- `script-src` ainda aceita script na própria página ('unsafe-inline'), porque as páginas são estáticas; o envio de dados para outros sites é bloqueado.
+- Quem revoga o consentimento de dados ainda não tem tela para isso, e o personal continua vendo; resolver junto com excluir/exportar conta.
+- Qualquer conta nova pode abrir uma empresa própria (isolada das outras). Rever quando houver cobrança.
 - Sem internet funcionam: abrir as telas, iniciar, anotar, trocar, encerrar e comentar treinos. Rotinas, medidas e favoritos pedem conexão.
 - Precisa de HTTPS (o service worker não roda em HTTP, exceto localhost).
 - A tela carrega tudo o que o usuário pode ver de uma vez (até 200 treinos e 500 medidas); paginar antes de crescer.

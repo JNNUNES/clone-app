@@ -23,11 +23,11 @@ export function PlanEditor({ db, initial, nameLabel, actions }: { db: Db; initia
 
   return (
     <>
-      <label className="field">{nameLabel}<input className="input" value={plan.name} onChange={(e) => edit((p) => { p.name = e.target.value; })} /></label>
+      <label className="field">{nameLabel}<input className="input" maxLength={100} value={plan.name} onChange={(e) => edit((p) => { p.name = e.target.value; })} /></label>
       {plan.days.map((day, d) => (
         <section key={day.id} className="card">
           <div className="row">
-            <label className="field" style={{ flex: '1 1 260px' }}>Nome do dia<input className="input" value={day.name} onChange={(e) => edit((p) => { p.days[d].name = e.target.value; })} /></label>
+            <label className="field" style={{ flex: '1 1 260px' }}>Nome do dia<input className="input" maxLength={100} value={day.name} onChange={(e) => edit((p) => { p.days[d].name = e.target.value; })} /></label>
             <label className="field">Dia da semana
               <select className="input" value={day.weekday ?? ''} onChange={(e) => edit((p) => { p.days[d].weekday = e.target.value === '' ? null : Number(e.target.value); })}>
                 <option value="">Qualquer</option>{WEEKDAYS.map((w, n) => <option key={w} value={n}>{w}</option>)}
@@ -48,7 +48,7 @@ export function PlanEditor({ db, initial, nameLabel, actions }: { db: Db; initia
                 </legend>
                 <span className="muted hidden md:block">{db.exercises.find((e) => e.id === item.exerciseId)?.muscles.join(', ')}</span>
                 <label className="field">Séries<input className="input" type="number" min={1} max={20} value={item.sets} onChange={(e) => set({ sets: Number(e.target.value) })} /></label>
-                <label className="field">Repetições ou tempo<input className="input" value={item.reps} onChange={(e) => set({ reps: e.target.value })} /></label>
+                <label className="field">Repetições ou tempo<input className="input" maxLength={20} value={item.reps} onChange={(e) => set({ reps: e.target.value })} /></label>
                 <label className="field">Carga (kg)<input className="input" type="number" min={0} step={0.5} value={item.loadKg ?? ''} onChange={(e) => set({ loadKg: e.target.value === '' ? null : Number(e.target.value) })} /></label>
                 <label className="field">Descanso (s)<input className="input" type="number" min={0} value={item.restSeconds} onChange={(e) => set({ restSeconds: Number(e.target.value) })} /></label>
               </fieldset>

@@ -17,7 +17,7 @@ export default function Convite() {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
-    supabase().rpc('invite_info', { token }).then(({ data, error }) => { if (error) setError(error.message); setInfo(data?.[0] ?? null); });
+    supabase().rpc('invite_info', { token }).then((res) => { try { setInfo(ok(res)[0] ?? null); } catch (e) { setError((e as Error).message); setInfo(null); } });
   }, [token]);
 
   if (!state || info === undefined) return <main className="page"><p className="muted" role="status">Carregando…</p></main>;

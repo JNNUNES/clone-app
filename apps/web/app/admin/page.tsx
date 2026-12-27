@@ -49,7 +49,7 @@ function Nome({ name }: { name: string }) {
   const [error, setError] = useState('');
   return (
     <form className="card" onSubmit={(e) => { e.preventDefault(); backend.renameOrg(value).then(() => setError(''), (err: Error) => setError(err.message)); }}>
-      <label className="field">Nome do negócio<input className="input" value={value} onChange={(e) => setValue(e.target.value)} /></label>
+      <label className="field">Nome do negócio<input className="input" maxLength={80} value={value} onChange={(e) => setValue(e.target.value)} /></label>
       {error && <p className="err" role="alert">{error}</p>}
       <button className="btn sec" disabled={value.trim() === name}>Salvar nome</button>
     </form>

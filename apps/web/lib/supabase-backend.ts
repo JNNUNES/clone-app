@@ -13,10 +13,14 @@ export const supabase = () =>
 
 class OfflineError extends DbError {}
 const NO_NET = 'Sem internet. Tente de novo quando a conexão voltar.';
+/** So as mensagens escritas por nos (P0001) aparecem; as do banco mostram detalhes internos. */
+const message = (e: { message: string; code?: string }) => (e.code === 'P0001' ? e.message
+  : e.code === '23514' || e.code === '22001' ? 'Algum campo está grande demais ou inválido. Confira e tente de novo.'
+  : `Não foi possível concluir. Tente de novo${e.code ? ` (código ${e.code})` : ''}.`);
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function ok<T = any>(res: { data: any; error: { message: string; code?: string } | null; status?: number }): T {
   if (res.error && (res.status === 0 || res.status! >= 502)) throw new OfflineError(NO_NET);
-  if (res.error) throw new DbError(res.error.code === 'P0001' ? res.error.message : `Não foi possível concluir (${res.error.message}).`);
+  if (res.error) throw new DbError(message(res.error));
   return res.data as T;
 }
 const within = <T>(ms: number, work: Promise<T>) =>
@@ -110,7 +114,8 @@ async function load(early?: (s: Snapshot) => void): Promise<Snapshot> {
   const start = performance.now();
   try {
     const me = await userId();
-    if (!me) { offline.lock(localStorage); return { db: emptyDb(), actor: null }; }
+    if (last && last !== me) offline.lock(localStorage); // saiu ou entrou outra pessoa neste navegador
+    if (!me) return { db: emptyDb(), actor: null };
     const fresh = await within(12_000, fetchAll(me));
     unreachable = false; stale = false;
     if (store.userById(fresh, me)?.role !== 'student') return { db: fresh, actor: me };

@@ -21,8 +21,8 @@ export function InviteForm({ title, send, pending }: { title: string; send: (nam
     }}>
       <h2>{title}</h2>
       <div className="row">
-        <label className="field">Nome<input className="input" value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="field">E-mail<input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="field">Nome<input className="input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="field">E-mail<input className="input" type="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <button className="btn">Gerar convite</button>
       </div>
       {error && <p className="err" role="alert">{error}</p>}

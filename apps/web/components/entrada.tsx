@@ -29,8 +29,8 @@ export default function Entrada() {
             catch (err) { setError((err as Error).message); }
           }}>
             <p className="muted">Para quem vai abrir o próprio negócio. Se você é aluno ou vai entrar em uma equipe, abra o link de convite em vez de preencher isto.</p>
-            <label className="field">Seu nome<input className="input" required value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label className="field">Nome do seu negócio<input className="input" required value={org} onChange={(e) => setOrg(e.target.value)} /></label>
+            <label className="field">Seu nome<input className="input" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field">Nome do seu negócio<input className="input" required maxLength={80} value={org} onChange={(e) => setOrg(e.target.value)} /></label>
             {error && <p className="err" role="alert">{error}</p>}
             <button className="btn">Começar</button>
           </form>

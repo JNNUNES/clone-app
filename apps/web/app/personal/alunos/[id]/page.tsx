@@ -57,7 +57,7 @@ export default function Ficha() {
             <form className="card" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; run(() => backend.addNote(id, note).then(() => setNote(''))); }}>
               <h2>Anotações privadas</h2>
               {notesFor(db, me.id, id).map((n) => <p key={n.id}><span className="muted">{when(n.createdAt)}</span><br />{n.body}</p>)}
-              <label className="field">Nova anotação<textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              <label className="field">Nova anotação<textarea className="input" rows={3} maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
               <button className="btn sec">Salvar anotação</button>
             </form>
           </>

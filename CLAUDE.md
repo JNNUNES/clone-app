@@ -15,6 +15,7 @@ Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/feature
 - Feito: catálogo com 283 exercícios, desenhos, créditos e lugar para vídeos próprios (`replica/catalogo.md`).
 - No ar: Supabase hospedado e Vercel (publica a cada push em `main`). **Migração nova entra no banco hospedado antes do push em `main`.**
 - Feito: recuperação de senha (`/senha`). Falta no painel hospedado: SMTP próprio e modelo do e-mail em português (`replica/backend.md`, E-mails).
+- Feito: revisão de segurança (`replica/backend.md`). **Migração 20261228000008 ainda precisa ser colada no banco hospedado antes do próximo push em `main`.**
 - Pendente: exportar/excluir conta, envio de e-mails (SMTP), termos e privacidade, `replica-test`.
 - Decisões a confirmar: fim de `replica/architecture.md`.
 

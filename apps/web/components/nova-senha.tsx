@@ -16,6 +16,7 @@ export default function NovaSenha() {
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export default function NovaSenha() {
     const last = offline.lastUser(localStorage);
     if (last && last !== data.user.id) offline.lock(localStorage); // aparelho usado antes por outra pessoa
     refresh();
+    setEmail(data.user.email ?? '');
     setStep('done');
   }
 
@@ -71,6 +73,7 @@ export default function NovaSenha() {
       {step === 'done' && (
         <section className="card">
           <h2>Senha alterada</h2>
+          <p>Conta: <b className="break-all">{email}</b></p>
           <p>Você já está conectado neste navegador. Se usa o app instalado no celular, entre nele com a senha nova.</p>
           <a className="btn" href="/">Continuar</a>
         </section>

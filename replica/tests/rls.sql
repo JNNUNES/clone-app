@@ -15,8 +15,7 @@ grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261226000005_offline.sql
 \ir ../../supabase/migrations/20261227000006_administracao.sql
 \ir ../../supabase/migrations/20261227000007_catalogo.sql
-grant usage on schema public to authenticated;
-grant select, insert, update, delete on all tables in schema public to authenticated;
+\ir ../../supabase/migrations/20261228000008_seguranca.sql
 
 -- ids: 1 admin, 2 personal A, 3 aluno A, 4 personal B, 5 aluno B
 insert into auth.users select ('00000000-0000-0000-0000-00000000000'||n)::uuid from generate_series(1,5) n;
@@ -149,8 +148,7 @@ select ok((select count(*) from sessions)+(select count(*) from measurements)+(s
 -- administracao (1 = admin; 2 e 4 = personais; 3 e 5 = alunos; 6 = de fora)
 select denied($$insert into memberships values ('10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000001','trainer')$$, 'admin nao grava papel direto');
 select denied($$insert into trainer_students(org_id,trainer_id,student_id) values ('10000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000003')$$, 'admin nao grava vinculo direto');
-delete from memberships;
-select ok((select count(*) from memberships)=5, 'admin nao apaga papel direto');
+select denied($$delete from memberships$$, 'admin nao apaga papel direto');
 insert into exercises(org_id,name,muscles,equipment) values ('10000000-0000-0000-0000-000000000000','Supino da casa',array['Peito'],'Barra');
 select fails($$insert into exercises(org_id,name,muscles,equipment) values ('10000000-0000-0000-0000-000000000000','supino da casa ',array['Peito'],'Barra')$$, 'exercises_own_name', 'exercicio proprio nao repete nome');
 select fails($$insert into exercises(org_id,name,muscles,equipment) values ('10000000-0000-0000-0000-000000000000','X',array['Asa'],'Barra')$$, 'exercises_own_check', 'musculo desconhecido recusado');
