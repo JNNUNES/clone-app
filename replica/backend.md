@@ -32,7 +32,8 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [x] Permissões mínimas por tabela e limites de tamanho (`20261228000008_seguranca.sql`); tabela nova precisa de grant explícito
 - [x] Cabeçalhos de segurança do site (`apps/web/next.config.mjs`): vídeo ou serviço de outro endereço precisa entrar na lista
 - [x] No painel: senha mínima 8 e Redirect URLs só com o endereço do site (imagens do dono, 27/12/2026)
-- [ ] No painel: confirmar Secure password change ligado e verificação em duas etapas nas contas Supabase, Vercel e GitHub
+- [x] No painel: Secure password change ligado; app testado pelo dono com as regras novas (27/12/2026)
+- [ ] Verificação em duas etapas nas contas Supabase, Vercel e GitHub
 - [ ] Limites de tentativas (conferir no painel)
 - [x] Recuperação de senha (`/senha`): resposta igual para e-mail sem conta, link de uso único gasto só ao salvar, outros aparelhos saem
 - [ ] Modelo de e-mail em português e SMTP no projeto hospedado
