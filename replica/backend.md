@@ -13,6 +13,12 @@ Migrações em `supabase/migrations/`. Sem variáveis de ambiente o app roda em 
 
 O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (cerca de 2 por hora); configurar SMTP próprio antes de convidar alunos de verdade.
 
+### E-mails
+
+- Recuperar senha: assunto "Criar uma nova senha no IF-APP", corpo em `supabase/templates/recuperar-senha.html` (colar em Authentication > Emails > Reset password). Sem isso o modelo padrão, em inglês, também funciona: a tela aceita os dois formatos de link.
+- O link usa `{{ .RedirectTo }}`; por isso `<site>/**` precisa estar em Redirect URLs.
+- Mensagens de erro do login em português: `apps/web/lib/auth-errors.ts`.
+
 ## Verificação de segurança
 
 - [x] Row level security em todas as tabelas; testado com outro aluno, outro personal e visitante
@@ -23,7 +29,9 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [x] Confirmação de e-mail ligada no projeto hospedado e usada no cadastro do personal
 - [x] Convite, plano e treino em modo avião testados pelo dono no projeto hospedado, com celular real (27/12/2026; aluno criado pelo painel, sem e-mail)
 - [ ] Limites de tentativas (conferir no painel)
-- [ ] Recuperação de senha, login com Google/Apple
+- [x] Recuperação de senha (`/senha`): resposta igual para e-mail sem conta, link de uso único gasto só ao salvar, outros aparelhos saem
+- [ ] Modelo de e-mail em português e SMTP no projeto hospedado
+- [ ] Login com Google/Apple
 - [ ] Exportar e excluir conta (obrigatório antes de publicar)
 - [ ] Envio do convite por e-mail
 - [ ] Termos e política de privacidade
