@@ -21,7 +21,7 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [x] Validação no banco (restrições e funções)
 - [x] Projeto hospedado: 18 tabelas, visitante sem acesso a nenhuma, cadastro do personal concluído (27/12/2026)
 - [x] Confirmação de e-mail ligada no projeto hospedado e usada no cadastro do personal
-- [ ] Convite, plano e treino de um aluno no projeto hospedado
+- [x] Convite, plano e treino em modo avião testados pelo dono no projeto hospedado, com celular real (27/12/2026; aluno criado pelo painel, sem e-mail)
 - [ ] Limites de tentativas (conferir no painel)
 - [ ] Recuperação de senha, login com Google/Apple
 - [ ] Exportar e excluir conta (obrigatório antes de publicar)
