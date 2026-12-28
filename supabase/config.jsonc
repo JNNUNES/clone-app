@@ -283,6 +283,10 @@
       // },
 
       "template": {
+        "confirmation": {
+          "subject": "Confirme o seu e-mail no IF-APP",
+          "content_path": "./supabase/templates/confirmar-conta.html"
+        },
         "recovery": {
           "subject": "Criar uma nova senha no IF-APP",
           "content_path": "./supabase/templates/recuperar-senha.html"
