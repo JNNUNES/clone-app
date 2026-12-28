@@ -14,7 +14,7 @@ Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/feature
 - Feito: administração em `/admin` (painel, equipe, alunos, exercícios do negócio). Falta cobrança. Banco hospedado: migrações até 20261228000008 aplicadas (confirmado pelo usuário em 2026-12-27).
 - Feito: catálogo com 283 exercícios, desenhos, créditos e lugar para vídeos próprios (`replica/catalogo.md`).
 - No ar: Supabase hospedado e Vercel (publica a cada push em `main`). **Migração nova entra no banco hospedado antes do push em `main`.**
-- Feito: recuperação de senha (`/senha`). SMTP do Gmail ligado no projeto hospedado; falta colar os modelos em português (`replica/backend.md`, E-mails).
+- Feito: recuperação de senha (`/senha`). SMTP do Gmail e modelos em português no projeto hospedado (`replica/backend.md`, E-mails).
 - Feito: revisão de segurança (`replica/backend.md`).
 - Pendente: exportar/excluir conta, termos e privacidade, `replica-test`.
 - Decisões a confirmar: fim de `replica/architecture.md`.
