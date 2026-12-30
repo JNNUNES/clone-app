@@ -42,7 +42,7 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [x] Modelo de recuperar senha em português no projeto hospedado
 - [x] Modelo de confirmar conta em português no projeto hospedado (informado pelo dono, 30/12/2026; falta ver o e-mail chegar)
 - [ ] Login com Google/Apple
-- [ ] Exportar e excluir conta (obrigatório antes de publicar)
+- [x] Exportar dados, retirar consentimento e excluir conta (`/conta`, `20261230000009_conta.sql`); excluir exige a senha digitada nos últimos 10 minutos, conferida no banco
 - [ ] Envio do convite por e-mail
 - [ ] Termos e política de privacidade
 
@@ -52,7 +52,7 @@ Se o projeto já recebeu as migrações antes, rodar `supabase db push` de novo 
 
 - O aluno fica com uma cópia dos próprios dados no navegador (armazenamento local, sem criptografia própria) para treinar sem internet. Sair apaga a cópia. Se a sessão vencer com treino por enviar, a cópia fica guardada até o próximo login dele. Citar isso na política de privacidade.
 - `script-src` ainda aceita script na própria página ('unsafe-inline'), porque as páginas são estáticas; o envio de dados para outros sites é bloqueado.
-- Quem revoga o consentimento de dados ainda não tem tela para isso, e o personal continua vendo; resolver junto com excluir/exportar conta.
+- As anotações privadas do personal não entram no arquivo que o aluno baixa: confirmar na revisão jurídica (LGPD). Cópias de segurança do Supabase e e-mails já enviados não são apagados na hora ao excluir a conta: citar na política de privacidade.
 - Qualquer conta nova pode abrir uma empresa própria (isolada das outras). Rever quando houver cobrança.
 - Sem internet funcionam: abrir as telas, iniciar, anotar, trocar, encerrar e comentar treinos. Rotinas, medidas e favoritos pedem conexão.
 - Precisa de HTTPS (o service worker não roda em HTTP, exceto localhost).

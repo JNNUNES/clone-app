@@ -4,6 +4,8 @@ create schema auth;
 create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as
 $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as
+$$ select coalesce(nullif(current_setting('test.jwt', true), ''), '{}')::jsonb $$;
 create role authenticated nologin;
 create role anon nologin;
 grant usage on schema auth to authenticated;
@@ -16,6 +18,7 @@ grant usage on schema auth to authenticated;
 \ir ../../supabase/migrations/20261227000006_administracao.sql
 \ir ../../supabase/migrations/20261227000007_catalogo.sql
 \ir ../../supabase/migrations/20261228000008_seguranca.sql
+\ir ../../supabase/migrations/20261230000009_conta.sql
 
 -- ids: 1 admin, 2 personal A, 3 aluno A, 4 personal B, 5 aluno B
 insert into auth.users select ('00000000-0000-0000-0000-00000000000'||n)::uuid from generate_series(1,5) n;
@@ -222,3 +225,43 @@ reset role;
 select ok(not has_function_privilege('anon','public.set_trainer(uuid,uuid)','execute') and not has_function_privilege('anon','public.org_stats()','execute')
   and not has_function_privilege('anon','public.invite_trainer(text,text)','execute') and not has_function_privilege('authenticated','app.admin_org()','execute'), 'funcoes fechadas para visitante');
 reset role;
+
+-- minha conta (1 = unico admin, 3 = aluno sem personal, 4 = personal com alunos, 6 = personal sem alunos, 11 = aluno de 4)
+set role authenticated;
+select set_config('test.fresh', jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method','password','timestamp', extract(epoch from now())::bigint)))::text, false);
+set test.uid = '00000000-0000-0000-0000-000000000003';
+select ok(jsonb_array_length(export_my_data()->'treinos')=1 and jsonb_array_length(export_my_data()->'medidas')=1 and jsonb_array_length(export_my_data()->'planos')=2, 'exporta os proprios dados');
+select fails($$select delete_account()$$, 'Digite a sua senha', 'sem senha recente nao exclui');
+select set_config('test.jwt', jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method','password','timestamp', extract(epoch from now())::bigint - 700)))::text, false);
+select fails($$select delete_account()$$, 'Digite a sua senha', 'senha antiga nao vale');
+select set_config('test.jwt', current_setting('test.fresh'), false);
+select denied($$update consents set revoked_at = null$$, 'consentimento so muda pelas funcoes');
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select fails($$select delete_account()$$, 'ainda tem alunos', 'personal com alunos nao exclui');
+set test.uid = '00000000-0000-0000-0000-000000000001';
+select fails($$select delete_account()$$, 'Só você administra', 'unico admin com equipe nao exclui');
+set test.uid = '00000000-0000-0000-0000-000000000011';
+select ok(jsonb_array_length(export_my_data()->'medidas')=0 and jsonb_array_length(export_my_data()->'treinos')=3, 'exportacao nao mistura pessoas');
+select revoke_health_consent();
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select ok((select count(*) from sessions)=0, 'personal deixa de ver quem retirou o consentimento');
+set test.uid = '00000000-0000-0000-0000-000000000003';
+select delete_account();
+set test.uid = '00000000-0000-0000-0000-000000000006';
+select delete_account();
+reset role;
+select ok(not exists (select 1 from auth.users where id in ('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000006'))
+  and not exists (select 1 from measurements) and not exists (select 1 from plans where student_id='00000000-0000-0000-0000-000000000003')
+  and not exists (select 1 from invites where email in ('aluno@x.test','novo@x.test')), 'excluir leva tudo da pessoa, inclusive o convite');
+select ok((select count(*) from sessions where student_id='00000000-0000-0000-0000-000000000011')=3 and (select count(*) from organizations)=1, 'dados dos outros continuam');
+-- negocio com uma pessoa so vai junto
+insert into auth.users values ('00000000-0000-0000-0000-000000000007','so@x.test',now());
+set role authenticated;
+set test.uid = '00000000-0000-0000-0000-000000000007';
+select create_org('Sozinho','Ana');
+insert into exercises(org_id,name,muscles,equipment) select org_id,'Meu',array['Peito'],'Barra' from memberships where role='admin';
+select delete_account();
+reset role;
+select ok((select count(*) from organizations)=1 and not exists (select 1 from exercises where name='Meu'), 'negocio vazio e apagado');
+select ok(not has_function_privilege('anon','public.delete_account()','execute') and not has_function_privilege('anon','public.export_my_data()','execute')
+  and not has_function_privilege('anon','public.revoke_health_consent()','execute'), 'visitante nao executa as funcoes da conta');

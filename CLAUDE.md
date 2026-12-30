@@ -16,7 +16,8 @@ Ler nesta ordem: `replica/recon.md`, `replica/architecture.md`, `replica/feature
 - No ar: Supabase hospedado e Vercel (publica a cada push em `main`). **Migração nova entra no banco hospedado antes do push em `main`.**
 - Feito: recuperação de senha (`/senha`). SMTP do Gmail e e-mails em português no projeto hospedado (`replica/backend.md`, E-mails).
 - Feito: revisão de segurança (`replica/backend.md`).
-- Pendente: exportar/excluir conta, termos e privacidade, `replica-test`.
+- Feito: Minha conta (`/conta`). **Migração 20261230000009 ainda precisa ser colada no banco hospedado antes do próximo push em `main`.**
+- Pendente: termos e privacidade, `replica-test`.
 - Decisões a confirmar: fim de `replica/architecture.md`.
 
 ## Regras

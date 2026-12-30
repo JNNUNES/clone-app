@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChartColumn, ClipboardList, CloudOff, Compass, Dumbbell, LayoutDashboard, LogOut, Ruler, ShieldCheck, Users } from 'lucide-react';
+import { ChartColumn, ClipboardList, CloudOff, Compass, Dumbbell, LayoutDashboard, LogOut, Ruler, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { userById, type Db, type Role, type User } from '@/lib/store';
 import { backend, isDemo } from '@/lib/backend';
@@ -76,7 +76,10 @@ export function Page({ role, admin, title, back, backLabel = 'Voltar', focus, ch
           <h1>{title}</h1>
           <p className="muted">{admin ? state.db.org?.name : me.name}{isDemo && ' · demonstração'}</p>
         </div>
+        <div className="row" style={{ flexWrap: 'nowrap', gap: 0 }}>
+        {!isDemo && <Link className="btn ghost" href="/conta" aria-label="Minha conta"><UserRound size={18} aria-hidden /></Link>}
         <button className="btn ghost" onClick={() => { void leave().then((left) => { if (left) router.push('/'); }); }}><LogOut size={18} aria-hidden /> Sair</button>
+        </div>
       </header>
       {tabs && <Tabs list={tabs} />}
       {role === 'student' && <Connection {...state} />}

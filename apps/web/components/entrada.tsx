@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { backend } from '@/lib/backend';
@@ -35,6 +36,7 @@ export default function Entrada() {
             <button className="btn">Começar</button>
           </form>
           <button className="btn ghost" onClick={() => void backend.signOut()}>Sair</button>
+          <Link className="btn ghost" href="/conta">Minha conta</Link>
         </>
       )}
     </main>

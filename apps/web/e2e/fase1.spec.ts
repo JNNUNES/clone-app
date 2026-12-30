@@ -87,8 +87,8 @@ test('convite, plano, treino e acompanhamento', async ({ page }) => {
   expect(await noOverflow()).toBe(true);
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
   await expect(page.getByRole('heading', { name: 'Minha casa' })).toBeVisible();
-  await expect(page.getByText('Hoje', { exact: true })).toBeVisible();
-  await page.locator('.day', { hasText: 'Hoje' }).getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByText('Hoje', { exact: true }).first()).toBeVisible(); // o plano copiado pode ja ter outro treino hoje
+  await page.locator('.day', { hasText: 'Hoje' }).first().getByRole('button', { name: 'Começar' }).click();
   await page.getByRole('button', { name: 'Prancha' }).click();
   await expect(page.getByText('Segundos')).toBeVisible();
   await page.getByRole('link', { name: '← Voltar' }).click();
