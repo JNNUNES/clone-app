@@ -16,7 +16,7 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 ### E-mails
 
 - Confirmar conta: assunto "Confirme o seu e-mail no IF-APP", corpo em `supabase/templates/confirmar-conta.html` (Authentication > Emails > Confirm sign up).
-- SMTP próprio com uma conta do Gmail (`smtp.gmail.com`, porta 465, senha de app guardada só no painel): **em andamento**. Em 29/12/2026 o painel ainda mostrava "Set up custom SMTP"; o e-mail de teste saiu pelo envio padrão. Os modelos só podem ser editados depois de ligar o SMTP. Limites: envio diário do Gmail e o limite por hora em Authentication > Rate Limits. Trocar por serviço com domínio próprio quando crescer.
+- SMTP próprio com uma conta do Gmail (`smtp.gmail.com`, porta 465, senha de app guardada só no painel): ligado e testado pelo dono em 30/12/2026 com um e-mail fora da equipe, até a troca da senha. Erro 535 em Logs > Auth: endereço ou senha de app errados. Os modelos só podem ser editados depois de ligar o SMTP. Limites: envio diário do Gmail e o limite por hora em Authentication > Rate Limits. Trocar por serviço com domínio próprio quando crescer.
 - Recuperar senha: assunto "Criar uma nova senha no IF-APP", corpo em `supabase/templates/recuperar-senha.html` (colar em Authentication > Emails > Reset password). Sem isso o modelo padrão, em inglês, também funciona: a tela aceita os dois formatos de link.
 - O link usa `{{ .RedirectTo }}`; por isso `<site>/**` precisa estar em Redirect URLs.
 - Mensagens de erro do login em português: `apps/web/lib/auth-errors.ts`.
@@ -38,8 +38,9 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [ ] Verificação em duas etapas nas contas Supabase, Vercel e GitHub
 - [ ] Limites de tentativas (conferir no painel)
 - [x] Recuperação de senha (`/senha`): resposta igual para e-mail sem conta, link de uso único gasto só ao salvar, outros aparelhos saem
-- [ ] SMTP no projeto hospedado
-- [ ] Colar os modelos de e-mail em português no projeto hospedado (só depois do SMTP)
+- [x] SMTP no projeto hospedado
+- [x] Modelo de recuperar senha em português no projeto hospedado
+- [ ] Modelo de confirmar conta em português no projeto hospedado
 - [ ] Login com Google/Apple
 - [ ] Exportar e excluir conta (obrigatório antes de publicar)
 - [ ] Envio do convite por e-mail
