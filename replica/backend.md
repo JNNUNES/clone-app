@@ -40,7 +40,7 @@ O envio de e-mail padrão do Supabase só atende e-mails da equipe do projeto (c
 - [x] Recuperação de senha (`/senha`): resposta igual para e-mail sem conta, link de uso único gasto só ao salvar, outros aparelhos saem
 - [x] SMTP no projeto hospedado
 - [x] Modelo de recuperar senha em português no projeto hospedado
-- [ ] Modelo de confirmar conta em português no projeto hospedado
+- [x] Modelo de confirmar conta em português no projeto hospedado (informado pelo dono, 30/12/2026; falta ver o e-mail chegar)
 - [ ] Login com Google/Apple
 - [ ] Exportar e excluir conta (obrigatório antes de publicar)
 - [ ] Envio do convite por e-mail
