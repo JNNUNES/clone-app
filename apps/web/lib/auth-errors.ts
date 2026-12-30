@@ -15,6 +15,7 @@ const TEXT: Record<string, string> = {
 export function authError(e: { code?: string; status?: number; name?: string }): string {
   if (e.code && TEXT[e.code]) return TEXT[e.code];
   if (e.name === 'AuthSessionMissingError') return TEXT.otp_expired;
-  if (!e.status || e.name === 'AuthRetryableFetchError') return 'Sem conexão. Confira a internet e tente de novo.';
+  if ((e.status ?? 0) >= 500) return 'O servidor não conseguiu concluir. Não é a sua internet. Tente de novo em alguns minutos.'; // ex.: envio de e-mail mal configurado
+  if (!e.status) return 'Sem conexão. Confira a internet e tente de novo.';
   return 'Não foi possível concluir. Tente de novo em alguns minutos.';
 }
